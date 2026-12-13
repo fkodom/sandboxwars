@@ -14,7 +14,7 @@ A candidate stays off the live roster until reviewed. You can check one file loc
 
 Start with a brief or submit art. Include the provider, visual references you may use, one distinctive silhouette, a signature move with four short lines and at least two victory lines. A finisher is optional. Give it a different visual payoff from the regular move. Aim jokes at the product.
 
-The [fighter skill](.agents/skills/create-sandbox-fighter/SKILL.md) covers the study sheet and combat poses. Use the [local preview](README.md#character-art-and-preview) to check transitions, both corners and transparency. Include prompt and reference filenames with generated assets. Use original work and respect third-party licenses.
+The [fighter skill](.agents/skills/create-sandbox-fighter/SKILL.md) covers the study sheet and combat poses. Use the [local preview](DEVELOPMENT.md#character-art-and-preview) to check transitions, both corners and transparency. For generated assets, include the prompt and reference filenames in the PR description. Use original work and respect third-party licenses.
 
 ## Change the application
 

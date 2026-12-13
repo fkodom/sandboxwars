@@ -12,9 +12,8 @@ for discussion or concepts only; those do not authorize image generation.
 
 ## Establish the design
 
-Read the study's [art direction](../../../output/fighter-study/ART-DIRECTION.md),
-[active roster notes](../../../output/fighter-study/README.md), and
-[refinement notes](../../../output/fighter-study/REFINEMENT-NOTES.md).
+Read the [art direction](../../../output/fighter-study/ART-DIRECTION.md)
+and [preview guide](../../../output/fighter-study/README.md).
 Inspect the actual `e2b-v2.png` and `modal-v1.png` sheets: both are the approved
 style references. Read `roster.json` for active versions; the largest filename
 version is not necessarily approved.
@@ -40,7 +39,7 @@ Pass the actual E2B and Modal files as style references, plus the current charac
 sheet for edits. Inspect local references before using them. If generation is
 unavailable, report that limitation and retain a usable prompt; do not substitute
 programmatically drawn art. Use [the atlas contract](references/atlas-contract.md)
-to compose the prompt. Start from [the provider prompt template](references/provider-prompt-template.json); `output/fighter-study/prompt-daytona-v3.json` is a complete expanded example.
+to compose the prompt. Start from [the provider prompt template](references/provider-prompt-template.json).
 
 Create one transparent PNG with six clean idle frames, a battered defeat, a tired
 victory, and a clean portrait. Quiet breathing is sufficient for the 3.5-second
@@ -48,11 +47,7 @@ demo. Preserve feet, anatomy, mask shape, equipment sides, and costume across th
 idle loop. Damage belongs only in the two aftermath poses. Require generous
 transparent gutters and no text, drawn checkerboard, floor, or cast ground shadow.
 
-Save the next unused `<provider-id>-vN.png` without overwriting old sheets. Copy
-the tool output into the repo, leaving its original in place. Save the exact
-prompt, tool name, reference filenames, and any brand URLs in a corresponding
-JSON file. Mark superseded/rejected art in the study README rather than silently
-promoting it. Keep references portable; do not depend on a user's absolute paths.
+Use a new versioned filename for a replacement. Once approved, update the roster and remove the superseded sheet. Git history preserves prior versions. Include the prompt, tool, reference filenames and relevant public URLs in the PR description. Omit private paths.
 
 Inspect the generated sheet before integration. Generation often ignores grid
 padding or changes small details: verify all nine figures, true transparency,
@@ -72,8 +67,7 @@ fighter. Keep approved characters unchanged unless the request includes them.
 For a playable fighter, follow the combat sheet section of the atlas contract. Sketch a wind-up, hit and recovery for a product-specific move. Provide four varied callouts and at least two victory lines. Describe an optional distinct knockout and rivalry. Inspect src/arena/callouts.ts, specials.ts, choreography.ts and cinematics.ts before integration. Test readable captions and both corners on phone and desktop. The study preview covers idle and results only.
 
 Maintainers activate approved fighters in this repository.
-An art contribution updates this standalone preview, its prompts and metadata.
-It does not automatically add a shipped provider. Run `npm run validate:art`.
+Update the preview and its metadata. Run `npm run validate:art`.
 
 Serve the study (reuse an existing server when available):
 
@@ -89,16 +83,11 @@ from adjacent cells, changing limbs/gear, sliding feet, and new idle injuries.
 Validate JSON, image dimensions, in-bounds frame rectangles, and JavaScript syntax
 after integration. Document remaining art limitations honestly.
 
-Deliver the updated preview and saved asset/prompt locations. Character generation
+Deliver the updated preview and asset locations. Character generation
 does not require deployment, provider research publication, or real Jev API calls.
 The preview's selected outcomes are animation demonstrations, not evaluations.
 
 ## Judge Jev
 
 For Jev requests, use the same style references but the separate `judge-jev.json`
-and `judge-preview.js` pipeline. His sheet has eight waist-up poses: neutral,
-studying scorecard, skeptical, impressed, deliberating, announcing verdict,
-half-blink, closed blink. Keep the ninth cell empty. Preserve face, costume,
-clipboard, camera, and scale. Align blink frames precisely before enabling their
-animation; the current study selects them manually. Do not add Jev to the fighter
-roster or fabricate scorecards to demonstrate an expression.
+and `judge-preview.js` pipeline. His six poses are neutral, studying, skeptical, impressed, deliberating and verdict. Keep the pink coat, scorecard, camera and scale consistent across poses. Keep Jev outside the fighter roster.

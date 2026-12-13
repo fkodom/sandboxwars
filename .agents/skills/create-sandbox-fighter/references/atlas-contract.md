@@ -64,9 +64,7 @@ Do not fix a swapped arm by mirroring an individual frame: that swaps all other
 asymmetric equipment too. Regenerate the affected art or select a coherent idle
 subset where that preserves the intended motion.
 
-Record active/superseded versions in the study README and material continuity
-limitations in `REFINEMENT-NOTES.md`. Preserve exact prompts and reference paths
-in JSON alongside assets so the next character can reproduce the design process.
+Record continuity limitations, prompts and reference filenames in the pull request. Keep only active sheets in the study.
 
 ## Combat sheet
 

@@ -12,7 +12,7 @@ Use both actual sheets as image references for subsequent generation and edits.
 Reference sheets establish rendering, proportions and detail density. Do not copy
 their character designs, costumes or poses onto unrelated fighters.
 
-Preserve original sheets when revising. Inspect a new fighter beside E2B and Modal
+Keep only active sheets in the study. Inspect a new fighter beside E2B and Modal
 at the same displayed size before calling the style matched. Existing roster art
 has not all been harmonized to this baseline yet.
 

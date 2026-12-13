@@ -26,10 +26,16 @@ for (const [id, art] of [...Object.entries(roster), ['judge', judge]]) {
       errors.push(`${id}: frame outside image`);
   if (art.portrait?.file) await access(new URL(art.portrait.file, base));
 }
-for (const name of await readdir(base))
-  if (name.endsWith('.json')) JSON.parse(await readFile(new URL(name, base)));
+const active = new Set([judge.file]);
+for (const art of Object.values(roster)) {
+  active.add(art.file);
+  if (art.portrait?.file) active.add(art.portrait.file);
+}
+for (const name of await readdir(base)) {
+  if (name.endsWith('.png') && !active.has(name)) errors.push('Unused fighter sheet: ' + name);
+}
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else
-  console.log(`Validated ${Object.keys(roster).length} fighter sheets, judge and prompt JSON.`);
+  console.log(`Validated ${Object.keys(roster).length} fighter sheets and Judge Jev.`);
