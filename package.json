@@ -1,14 +1,61 @@
 {
-  "name": "sandboxwars-contributions",
-  "version": "1.0.0",
+  "name": "sandboxwars",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run catalog:check && wrangler types --check --env-file scripts/worker-types.env && tsc -b",
+    "cf-typegen": "wrangler types --env-file scripts/worker-types.env",
+    "deploy": "npm run typecheck && vite build --mode release && wrangler deploy",
+    "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:worker": "node --experimental-strip-types --test worker/*.test.mjs",
+    "test": "npm run catalog:check && npm run test:worker && npm run test:arena",
+    "db:generate": "node scripts/api/generate-migrations.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply EVALUATIONS_DB --local",
+    "format": "oxfmt worker scripts/api scripts/generate-worker-catalog.mjs drizzle.config.ts",
+    "format:check": "oxfmt --check worker scripts/api scripts/generate-worker-catalog.mjs drizzle.config.ts",
+    "lint": "oxlint worker scripts/api scripts/generate-worker-catalog.mjs drizzle.config.ts",
+    "catalog:generate": "node --experimental-strip-types scripts/generate-worker-catalog.mjs",
+    "catalog:check": "node --experimental-strip-types scripts/generate-worker-catalog.mjs --check",
+    "prepare": "node scripts/install-hooks.mjs",
+    "secrets:staged": "gitleaks git --staged --pre-commit --config .gitleaks.toml --redact --no-banner",
+    "secrets:history": "gitleaks git --config .gitleaks.toml --redact --no-banner",
+    "test:arena": "node --test src/arena/*.test.mjs",
+    "social:render": "node scripts/render-social.mjs",
+    "eval:plan": "node scripts/evals/binary-pilot.mjs",
+    "eval:run": "node scripts/evals/binary-pilot.mjs run",
+    "provider:check": "node --experimental-strip-types data/check.mjs",
+    "validate:art": "node scripts/validate-art.mjs",
+    "validate": "npm run catalog:check && npm run validate:art && npm run lint && npm run format:check"
+  },
+  "dependencies": {
+    "drizzle-orm": "1.0.0-rc.6",
+    "hono": "^5.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "1.0.0-rc.6",
+    "esbuild": "^0.28.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wrangler": "^4.173.1"
+  },
   "engines": {
     "node": ">=22.12.0"
   },
-  "scripts": {
-    "validate": "node scripts/validate-providers.mjs && npm run validate:art",
-    "validate:art": "node scripts/validate-art.mjs",
-    "test": "node --test scripts/*.test.mjs"
-  }
+  "license": "MIT"
 }

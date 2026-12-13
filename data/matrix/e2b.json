@@ -1,0 +1,196 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "e2b",
+  "product": "E2B Sandbox",
+  "plan": "Hobby (metered usage)",
+  "features": {
+    "hosted": true,
+    "self_hosted": true,
+    "byoc": true,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": false,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": 1,
+    "max_concurrency": 10,
+    "max_vcpu": 8,
+    "max_memory_gib": 8
+  },
+  "startup_claim": "Prepared template snapshot load in ~80 ms",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://e2b.dev/pricing",
+      "https://docs.e2b.dev/billing"
+    ],
+    "note": "Hobby includes 25 GiB of disk and supports one continuous hour. Four-hour runs use Pro at $150/month plus metered compute. Excludes the one-time signup credit.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.0504,
+      "gib_hour": 0.0162,
+      "increment_seconds": 1
+    },
+    "long": {
+      "monthly": 150,
+      "cpu_hour": 0.0504,
+      "gib_hour": 0.0162,
+      "increment_seconds": 1,
+      "max_hours": 24,
+      "plan": "Pro",
+      "max_concurrency": 100
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://e2b.dev/pricing",
+        "fields": [
+          "product",
+          "plan",
+          "features.hosted",
+          "features.byoc",
+          "limits.max_session_hours",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier"
+        ],
+        "note": "Hobby has no subscription fee and receives one-time credits. Compute usage is charged by the second. BYOC is an Enterprise option. Figures are the current Hobby terms."
+      },
+      {
+        "url": "https://docs.e2b.dev/billing",
+        "fields": [
+          "features.secrets_management",
+          "limits.max_concurrency"
+        ],
+        "note": "CPU and RAM accrue while a sandbox runs, including idle periods. Both stop accruing at pause. Hobby includes 10 managed secrets per project and 10 concurrently running sandboxes."
+      },
+      {
+        "url": "https://e2b.dev/",
+        "fields": [
+          "features.self_hosted"
+        ],
+        "note": "E2B Embed is a separate Apache-2.0 self-hosted runtime. This row covers hosted Hobby."
+      },
+      {
+        "url": "https://docs.e2b.dev/faq/gpu-support",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "E2B documents its sandboxes as CPU-only."
+      },
+      {
+        "url": "https://docs.e2b.dev/template/base-image",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "Custom templates can use a compatible base image."
+      },
+      {
+        "url": "https://docs.e2b.dev/sandbox/persistence",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "Pause can capture the live VM including processes, then connect to resume the same sandbox. Filesystem-only resume is a separate mode."
+      },
+      {
+        "url": "https://docs.e2b.dev/sandbox/snapshots",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "Explicit snapshots retain filesystem state independently of the source sandbox and can include live memory. The guide publishes no separate Hobby snapshot storage price."
+      },
+      {
+        "url": "https://docs.e2b.dev/volumes",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "Independent mountable Volumes require private beta access. This guide gives no public Hobby price."
+      },
+      {
+        "url": "https://docs.e2b.dev/network/internet-access",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The SDK supports blocking outbound internet and selecting allowed IP ranges and domains with policy-specific constraints."
+      },
+      {
+        "url": "https://docs.e2b.dev/network/public-url",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "A sandbox port can be reached through a managed HTTPS URL."
+      },
+      {
+        "url": "https://docs.e2b.dev/secrets",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "The hosted secret store injects configured credentials into outbound HTTPS requests outside the guest."
+      },
+      {
+        "url": "https://docs.e2b.dev/template/how-it-works",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "The template guide gives ~80 ms for loading a prepared snapshot. It gives no percentile or newly built template time."
+      },
+      {
+        "url": "https://docs.e2b.dev/api-reference/sandboxes/create-snapshot",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "REST snapshot creation returns a separately identified snapshot template that can seed a new sandbox. It defaults to saving memory and processes. Setting memory=false captures disk only and boots a new guest from it. Managed Volumes for independent live data remain private beta."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/e2b-dev/E2B/main/packages/js-sdk/src/sandbox/sandboxApi.ts",
+        "fields": [
+          "features.memory_snapshots",
+          "features.pause_resume"
+        ],
+        "note": "The TypeScript SDK implements full and filesystem modes for both pause and snapshot. Filesystem mode cold-boots on restore and drops running processes, memory, and connections."
+      },
+      {
+        "url": "https://docs.e2b.dev/api-reference/sandboxes/update-sandbox-network",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The network endpoint supports IP/CIDR allow and deny lists and domain allow rules. Allow rules take precedence and domain allowances permit configured DNS servers. Disabling internet access acts like an all-IPv4 deny rule, subject to explicit allowances."
+      },
+      {
+        "url": "https://e2b.dev/enterprise",
+        "fields": [
+          "features.byoc",
+          "features.self_hosted"
+        ],
+        "note": "E2B documents BYOC, private cloud and self-hosting with Embed. Hobby pricing covers hosted sandboxes."
+      },
+      {
+        "url": "https://docs.e2b.dev/volumes",
+        "note": "Native volume reuse across sandboxes over time is distinct from concurrent writable mounts.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

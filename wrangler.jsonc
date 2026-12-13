@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sandboxwars-local",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "INTERPRET_ENABLED": "false",
+    "API_ENABLED": "true",
+    "ADMIN_ENABLED": "false",
+    "ANALYTICS_ENABLED": "false",
+    "EVALUATION_CACHE_EPOCH": "1",
+    // Fresh (paid) Jev judgments per visitor IP per UTC day; cache hits are free.
+    "JEV_DAILY_LIMIT": "100"
+  },
+  // Daily cleanup of past allowances and unreusable cache rows (worker/maintenance.ts).
+  "triggers": { "crons": ["0 4 * * *"] },
+  "analytics_engine_datasets": [
+    { "binding": "API_ANALYTICS", "dataset": "sandboxwars_local" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "EVALUATIONS_DB",
+      "database_name": "sandboxwars-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "INTERPRET_RATE_LIMITER",
+      // Shared Sandbox Wars paid judgments; verify account uniqueness before enabling.
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    {
+      "name": "FIGHT_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

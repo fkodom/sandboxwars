@@ -1,0 +1,15 @@
+{
+  "provider": "freestyle",
+  "status": "initial concept for review; not integrated",
+  "tool": "image_gen.imagegen",
+  "references": [
+    "e2b-v2.png",
+    "modal-v1.png"
+  ],
+  "brand_urls": [],
+  "design_basis": "Creative interpretation of Freestyle as an adult street dancer. Palette and costume are fictional.",
+  "prompt": "Create a new original Sandbox Wars fighter sprite atlas, square transparent PNG, nominal 3x3 grid, nine separated cells. Reference images are STYLE REFERENCES ONLY: match the approved E2B and Modal arcade pixel rendering, adult proportions, crisp selective dark pixel edges and broad restrained shading. Do not copy their costumes or injuries.\n\nFreestyle: an adult male underground freestyle dancer / capoeira-inspired street fighter, lean athletic adult proportions, warm brown skin, angular expressive face, dark short twisted hair under a backwards soft burgundy cap, confident crooked smile. Loose cropped cream-and-burgundy varsity windbreaker, dark fitted undershirt, roomy charcoal dance pants tapered at ankles, chunky cream high-top sneakers with burgundy panels, fingerless wrist wraps, compact headphones resting around his neck. Subtle cyberpunk details: two small amber illuminated tabs on the headphones, mechanical ankle braces integrated into sneakers. A charismatic improvised street-fighting silhouette, relaxed open hands and bent knees, rhythmic springiness. No weapons, no mask, no hoodie. Palette is a fictional creative choice, not official branding. No words or logos.\n\nRows 1 and 2: six clean full-body idle animation frames in the SAME right-facing three-quarter dance-fighter stance, left foot and right foot planted at identical positions relative to each cell; tiny breathing and shoulder pulse only. Both arms visible, one open hand loosely guarding chest and the other relaxed forward at waist height. Consistent outfit, cap direction, headphone shape, limbs and proportions. No damage in idle.\nRow 3 left: battered defeat, seated with one knee raised, forearm draped over knee and tired head lowered, scuffed jacket and small cheek bandage.\nRow 3 middle: battered victory, standing tired but grinning, one hand lightly lifting cap brim, same scuffs and cheek bandage as defeat.\nRow 3 right: CLEAN uninjured head-and-shoulders portrait of the same adult man with cap and headphones, confident smile; no bandage.\nFull body scale consistent between standing poses. Every cell has generous 10 percent empty gutters; no limbs clipped or overlapping. Actual transparent background, NO checkerboard pixels, no scenery, no floor, no ground shadows, no captions. Pixel-art fighting-game asset, not smooth vector, photorealism or chibi. This is an initial visual concept sheet for user review.",
+  "transparent_background": true,
+  "output": "freestyle-v1.png",
+  "qa": "Nine poses visually inspected. Fine edge artifacts and idle registration need production cleanup before activation."
+}

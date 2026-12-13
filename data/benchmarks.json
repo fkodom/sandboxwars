@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-12-12",
+  "fx": {
+    "date": "2026-12-11",
+    "usd_per_eur": 1.082,
+    "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"
+  },
+  "active_fraction": 0.5,
+  "disk_gib": 1,
+  "workloads": {
+    "one-shot": { "cpu": 1, "gib": 2, "seconds": 30, "runs": 1000 },
+    "short-agents": { "cpu": 2, "gib": 4, "seconds": 600, "runs": 1000 },
+    "long-agents": { "cpu": 2, "gib": 8, "seconds": 14400, "runs": 100 },
+    "rl": { "cpu": 4, "gib": 8, "seconds": 1800, "runs": 10000 }
+  }
+}

@@ -6,7 +6,7 @@ body:
     id: product
     attributes:
       label: Provider or product
-      description: Include a dossier filename or website link if you know it.
+      description: Include a profile filename or website link if you know it.
     validations:
       required: true
   - type: textarea

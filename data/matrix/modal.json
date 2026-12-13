@@ -1,0 +1,167 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "modal",
+  "product": "Modal Sandboxes",
+  "plan": "Starter",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": true,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": false,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": true
+  },
+  "limits": {
+    "max_session_hours": 24,
+    "max_concurrency": 250,
+    "max_vcpu": 128,
+    "max_memory_gib": "unknown"
+  },
+  "startup_claim": "Client create to runnable code in under 0.5 s at median on the new system",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://modal.com/pricing",
+      "https://modal.com/docs/guide/sandbox-resources",
+      "https://modal.com/docs/guide/sandboxes"
+    ],
+    "note": "Non-preemptible. Request the benchmark resources without bursting. Modal bills the greater of request or use and equates one physical core to two vCPUs. Temporary root disk only. Excludes free credits.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.070956,
+      "gib_hour": 0.024012,
+      "increment_seconds": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://modal.com/pricing",
+        "fields": [
+          "product",
+          "plan",
+          "features.hosted",
+          "limits.max_concurrency",
+          "features.free_tier"
+        ],
+        "note": "Starter offers 250 containers and a separate published GPU concurrency of 10. Pricing lists a recurring $30 compute allowance, non-preemptible rates per second and Volume rates with 1 TiB free."
+      },
+      {
+        "url": "https://modal.com/docs/guide/sandbox-resources",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "Sandboxes bill CPU and memory at the greater of requested and used resources, so idle still accrues the request. GPUs are available subject to runtime and preemption."
+      },
+      {
+        "url": "https://modal.com/docs/guide/runtime-and-platform",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "GPU sandboxes use gVisor. VM sandboxes are CPU-only."
+      },
+      {
+        "url": "https://modal.com/docs/guide/resources",
+        "fields": [
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "The documented CPU request ceiling is 64 physical cores. CPU-worker memory is capped at 336 GiB, while GPU memory ceilings depend on model and reach at least 1 TiB. A Starter-wide maximum across all GPU models was unverified."
+      },
+      {
+        "url": "https://modal.com/pricing",
+        "fields": [
+          "limits.max_vcpu"
+        ],
+        "note": "Modal describes each physical core as equivalent to 2 vCPUs. The matrix uses that equivalence for the CPU request ceiling."
+      },
+      {
+        "url": "https://modal.com/docs/guide/sandboxes",
+        "fields": [
+          "limits.max_session_hours",
+          "features.custom_images",
+          "features.self_hosted",
+          "features.byoc"
+        ],
+        "note": "Starter uses hosted Modal sandboxes. The guide covers custom images and a maximum timeout of 24 hours. It gives no Starter self-hosted or BYOC deployment option."
+      },
+      {
+        "url": "https://modal.com/docs/guide/volumes",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "Durable Modal Volumes can be mounted to subsequent sandboxes and survive the lifecycle of one workload."
+      },
+      {
+        "url": "https://modal.com/docs/guide/sandbox-snapshots",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume"
+        ],
+        "note": "Root filesystem and directory snapshot capture are documented. Alpha memory snapshots clone running state into a new sandbox. Same-sandbox pause and a corresponding paused compute rate are unverified."
+      },
+      {
+        "url": "https://modal.com/docs/guide/sandbox-networking",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.exposed_https_service"
+        ],
+        "note": "Deny-all and destination allow rules are available. Encrypted tunnels and connect tokens allow HTTPS access. Custom tunnel domains require Team or Enterprise."
+      },
+      {
+        "url": "https://modal.com/docs/guide/secrets",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "Managed Modal Secrets are injected as environment variables in workloads. Starter pricing includes Secrets."
+      },
+      {
+        "url": "https://modal.com/blog/scaling-to-1-million-concurrent-sandboxes-in-seconds",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "Modal reports the median client-create-to-runnable-user-code latency on the new system described in its engineering post."
+      },
+      {
+        "url": "https://frontend.modal.com/docs/sdk/js/latest/Sandbox",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume"
+        ],
+        "note": "snapshotFilesystem returns an Image for a new sandbox. Opt-in exit snapshots can save disk on terminate and can fail. Experimental memory restore creates a new sandbox on the source backend. The documented restore workflow does not establish an in-place pause, which remains unverified."
+      },
+      {
+        "url": "https://modal.com/docs/sdk/js/latest/OutboundPolicy",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.secrets_management"
+        ],
+        "note": "TypeScript OutboundPolicy supports ordered destination rules and a catch-all block. blockNetwork is a separate creation-time choice. Managed credential injection is documented for HTTPS routes that require provider TLS handling."
+      },
+      {
+        "url": "https://modal.com/docs/guide/volumes",
+        "note": "One volume can be mounted by multiple containers. Commit and reload behavior varies by volume version.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "prime-intellect",
+  "product": "Prime Sandboxes",
+  "plan": "Pay as you go",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": true,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": "unlimited",
+    "max_concurrency": 4096,
+    "max_vcpu": 48,
+    "max_memory_gib": 128
+  },
+  "startup_claim": "Vendor reports thousands of cached sandboxes can start within seconds.",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://docs.primeintellect.ai/sandboxes/overview",
+      "https://www.primeintellect.ai/compute"
+    ],
+    "note": "CPU-only launch pricing through December 22, 2026. Configure the requested disk explicitly. Prorate hourly rates for runtime since rounding is unspecified. No image or checkpoint retention.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.02,
+      "gib_hour": 0.0125,
+      "disk_gib_hour": 0.0002,
+      "minimum_disk_gib": 0.1,
+      "expires": "2026-12-22"
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/overview",
+        "fields": [
+          "id",
+          "product",
+          "plan",
+          "features.hosted",
+          "features.gpu",
+          "features.self_hosted",
+          "features.byoc",
+          "limits.max_session_hours",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier"
+        ],
+        "note": "Public hosted docs show paid usage, unlimited timeout, 4,096 default active VMs and 48 vCPU per VM. The CPU-only memory limit is 128 GiB. GPU sandboxes instead allow 196 GiB per GPU. Spot GPUs are open to all. On-demand is beta."
+      },
+      {
+        "url": "https://www.primeintellect.ai/compute",
+        "fields": [
+          "features.self_hosted",
+          "features.byoc",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier",
+          "startup_claim"
+        ],
+        "note": "Sandbox pricing is tier-free with no subscription or minimum spend. No recurring free usage, billing round-up interval or customer-operated Sandbox deployment is documented. Marketing shows older resource caps. The current Sandbox limits reference governs this row."
+      },
+      {
+        "url": "https://www.primeintellect.ai/blog/sandboxes",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "The launch post describes deploying thousands of sandboxes in seconds with cached images and cache-aware placement. This describes a batch rather than an individual VM latency."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/volumes",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "Separately managed persistent volumes are mounted into sandboxes. Publishing a version saves the volume state for later mounts, independent of the sandbox lifecycle."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/checkpoints",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "Durable disk checkpoints restore after source deletion. Pause checkpoints can restore memory and processes, subject to durability and source record retention. GPU sandboxes and volume-attached sandboxes cannot take pause checkpoints."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/pause-resume",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "CPU sandboxes without attached volumes can pause and resume with processes intact. GPU or volume-attached sandboxes cannot pause. A paused sandbox bills for disk only."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/network-isolation",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "Outbound policies include a deny-all mode and an allowlist by domain or IPv4/CIDR. This controls sandbox egress."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/images",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "Bring an OCI image or build a custom Dockerfile through the service."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/tunnel",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "Prime Tunnels can expose sandbox services on a public HTTPS URL."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/secrets",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "The platform manages encrypted secrets for guest environment injection or configured HTTPS header injection."
+      },
+      {
+        "url": "https://www.primeintellect.ai/changelog",
+        "fields": [
+          "features.gpu",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_concurrency"
+        ],
+        "note": "The release notes confirm live memory resume, access to spot GPU sandboxes, and the default 4,096 active-sandbox cap per wallet."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/api-reference/sandboxes",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "features.custom_images",
+          "features.egress_allowlist",
+          "features.free_tier"
+        ],
+        "note": "REST documents Docker-image boot, filesystem checkpoint and restore, persistent volume publishing, pause/resume and outbound policy changes. Valid pause/resume keeps memory and disk. The API can reject create or resume for insufficient wallet balance."
+      },
+      {
+        "url": "https://docs.primeintellect.ai/sandboxes/volumes",
+        "note": "Multiple sandboxes can mount the same named volume. Changes require publish and sync, without live coherence.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

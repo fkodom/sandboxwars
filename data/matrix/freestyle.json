@@ -1,0 +1,169 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "freestyle",
+  "product": "Freestyle VMs",
+  "plan": "Hobby ($50 minimum)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": true,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": false,
+    "free_tier": true
+  },
+  "limits": {
+    "max_session_hours": "unknown",
+    "max_concurrency": 40,
+    "max_vcpu": 8,
+    "max_memory_gib": 16
+  },
+  "startup_claim": "About 65 ms from API request to ready VM, in the vendor’s snapshot-backed example.",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://www.freestyle.sh/docs/vms/pricing-and-limits",
+      "https://www.freestyle.sh/pricing"
+    ],
+    "note": "Hobby includes $50 of usage. CPU, memory and disk are billed on allocation. Assumes a minimal image with 1 GiB of disk, deleted after each run.",
+    "base": {
+      "monthly": 50,
+      "included": 50,
+      "cpu_hour": 0.04032,
+      "gib_hour": 0.0129,
+      "disk_gib_hour": 8.6e-05,
+      "increment_seconds": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://www.freestyle.sh/docs/vms/pricing-and-limits",
+        "fields": [
+          "id",
+          "product",
+          "plan",
+          "features.hosted",
+          "features.filesystem_snapshots",
+          "features.persistent_filesystem",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier"
+        ],
+        "note": "Hobby permits 40 concurrent VMs with up to 8 vCPUs and 16 GiB each. Compute bills allocated resources even while idle. The separate Free plan has monthly quotas."
+      },
+      {
+        "url": "https://www.freestyle.sh/pricing",
+        "fields": [
+          "features.self_hosted",
+          "features.byoc",
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.custom_images"
+        ],
+        "note": "Free excludes persistent VMs and persistent snapshots in the comparison table, contrary to the limits docs. Hosted plans are published; Free has no documented deployment onto customer infrastructure."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/lifecycle",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_session_hours"
+        ],
+        "note": "Pause retains memory and processes. Stop retains only persistent VM disk. Delete is permanent. Deadlines are configurable. Free quota can pause a run, and the docs give no uniform Free session ceiling in hours."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/base-snapshots",
+        "fields": [
+          "features.custom_images",
+          "features.filesystem_snapshots"
+        ],
+        "note": "A user-created snapshot can act as a custom VM base and contains disk and RAM. The pricing page excludes persistent snapshots on Free. It gives no Free snapshot retention window. The docs describe custom VM bases through snapshots."
+      },
+      {
+        "url": "https://api.freestyle.sh/",
+        "fields": [
+          "features.gpu",
+          "features.custom_images",
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_session_hours"
+        ],
+        "note": "The v5 REST API documents snapshot-ID boot, disk and memory capture, memory-preserving pause, permanent VM deletion and configurable runtime deadlines. The server enforces plan-specific stopped/paused retention through autoDeleteSeconds without publishing the Free cap. GPU access requires an enabled account."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/network/firewall",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "Explicit allow rules control outbound traffic. Empty rules permit no guest outbound network. Managed SSH and domain routes handle separate ingress."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/network/tls-outbound",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "The egress service injects credentials for supported APIs, Postgres and S3 while keeping the underlying credentials out of the guest."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/network/tls-inbound",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "A VM service can be published through a managed HTTPS domain, including a free style.dev subdomain."
+      },
+      {
+        "url": "https://www.freestyle.sh/products/vms",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "The product page reports about 65 ms from API request to machine ready and illustrates a VM restored from a memory snapshot. No plan-specific percentile accompanies that example."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/guides/migrate-from-e2b",
+        "fields": [
+          "features.custom_images",
+          "features.persistent_filesystem",
+          "limits.max_session_hours"
+        ],
+        "note": "The TypeScript migration guide builds a VM from a prepared snapshot and reads the effective unused-VM retention through vm.data().autoDeleteSeconds. It documents no default running-time deadline. Free account allowances still apply."
+      },
+      {
+        "url": "https://www.freestyle.sh/changelog",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "Freestyle has announced dashboard conversion from Dockerfiles to snapshots. The announcement does not specify Free eligibility, availability of OCI registry import, or snapshot retention."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/guides/run-gpu-workloads-in-a-sandbox",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "GPU-enabled Ubuntu and Chromium VMs require beta access. The SDK exposes experimentalGpu."
+      },
+      {
+        "url": "https://www.freestyle.sh/docs/vms/pricing-and-limits",
+        "note": "The documented persistence options do not describe simultaneous writable mounts of one shared volume.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

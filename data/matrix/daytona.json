@@ -1,0 +1,139 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "daytona",
+  "product": "Daytona Sandboxes",
+  "plan": "Starter (v2)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": true,
+    "gpu": true,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": 24,
+    "max_concurrency": 100,
+    "max_vcpu": 128,
+    "max_memory_gib": 128
+  },
+  "startup_claim": "Linux sandbox creation in under 90 ms from code to execution",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://www.daytona.com/pricing",
+      "https://www.daytona.com/docs/linux-sandboxes/cpu-cores",
+      "https://www.daytona.com/docs/sandboxes"
+    ],
+    "note": "Linux on AMD Zen 3 with SMT enabled. Set the guarantee and limit equal. One physical core is two vCPUs and half cores are supported. Ephemeral disk is free. Excludes volume discounts and signup credits.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.0353,
+      "gib_hour": 0.0113,
+      "increment_seconds": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://www.daytona.com/pricing",
+        "fields": [
+          "product",
+          "plan",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "features.gpu",
+          "limits.max_concurrency",
+          "limits.max_session_hours",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier",
+          "features.secrets_management"
+        ],
+        "note": "Starter v2 permits 100 concurrent sandboxes, 7 GPU cards total, 1 per sandbox, 24-hour sessions and 64 physical cores / 128 GiB per sandbox. Up to 128 vCPUs with SMT on supported chips. BYOC requires Enterprise. Idle running compute accrues usage. Paused CPU and RAM stop billing while persistent disk remains billed."
+      },
+      {
+        "url": "https://www.daytona.com/docs",
+        "fields": [
+          "startup_claim",
+          "features.custom_images",
+          "features.hosted"
+        ],
+        "note": "The v2 landing page describes Linux sandboxes running in under 90 ms and supports registry images, customer images and Dockerfiles. The startup claim has no percentile or configuration."
+      },
+      {
+        "url": "https://www.daytona.com/",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "The product describes creating a sandbox from code to execution in under 90 ms, without describing its sample or timed configuration."
+      },
+      {
+        "url": "https://www.daytona.com/docs/lifecycle",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "Persistent Linux sandboxes without volumes can pause and resume with live processes. macOS resume can fall back to disk if memory restore fails. GPU sandboxes are ephemeral and cannot pause or resume in place."
+      },
+      {
+        "url": "https://www.daytona.com/docs/snapshots",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "Linux supports full snapshots that preserve CPU processes and memory after source deletion. GPU checkpoints save CPU and GPU processes and GPU memory for restore on a matching host, with no attached volumes. Full snapshots are unavailable on Windows and macOS."
+      },
+      {
+        "url": "https://www.daytona.com/docs/cli/sandboxes-and-resources",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The v2 CLI documents deny-all and an allowed set of domains and IPv4 CIDRs. This follows the current v2 network policy, whose API differs from legacy v0 tiers."
+      },
+      {
+        "url": "https://www.daytona.com/docs/preview",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "HTTPS preview URLs forward to an exposed guest port, with both public and access-controlled modes."
+      },
+      {
+        "url": "https://www.daytona.com/docs/guides/claude/claude-agent-sdk-interactive-terminal-sandbox",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "The secret store uses opaque placeholders and injects the real values into matching outbound HTTPS headers."
+      },
+      {
+        "url": "https://www.daytona.com/docs/python-sdk/sandbox",
+        "fields": [
+          "features.memory_snapshots",
+          "features.filesystem_snapshots"
+        ],
+        "note": "The SDK links capture to POST /sandboxes/{id}/snapshots to save memory and disk. The snapshot guide shows separate full Linux and GPU checkpoint kinds and the conditions on recovery."
+      },
+      {
+        "url": "https://www.daytona.io/docs/en/architecture/",
+        "note": "A shared volume can be mounted concurrently by multiple sandboxes.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

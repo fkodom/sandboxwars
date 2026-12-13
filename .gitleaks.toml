@@ -1,0 +1,11 @@
+title = "Sandbox Wars secrets"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "sandboxwars-api-key"
+description = "Sandbox Wars Jev or management credential"
+regex = '''(?i)(?:TYPESAFE_API_KEY|ADMIN_API_KEY)["']?\s*[:=]\s*["']?([a-z0-9_./+\-=]{16,})'''
+secretGroup = 1
+keywords = ["TYPESAFE_API_KEY", "ADMIN_API_KEY"]

@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local Worker development. Never commit real secrets.
+# Feature flags live in wrangler.jsonc; ADMIN_API_KEY is only used when ADMIN_ENABLED is true.
+TYPESAFE_API_KEY=
+ADMIN_API_KEY=

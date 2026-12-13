@@ -1,49 +1,25 @@
-# Contributing
+# Contributing to Sandbox Wars
 
-## Fix a typo or update an existing provider
+Pick the smallest change that solves the problem. A typo can be a one-line GitHub edit. You can also [open an issue](https://github.com/pandemicsyn/sandboxwars/issues/new?template=provider.yml) with a link to the relevant docs.
 
-1. Open the provider’s JSON file in `data/providers/` and click Edit in GitHub, or edit it locally.
-2. Change the relevant text or value. For a factual change, include a supporting official URL and preserve relevant qualifications.
-3. Open a pull request with a short description of the change.
+## Change provider facts or propose a new provider
 
-A typo fix only needs the typo corrected. No issue, full research pass, artwork,
-local tooling or generated files are required. GitHub runs validation automatically.
-Maintainers import accepted changes and regenerate the backend dataset.
+1. Edit **one JSON file** under [data/matrix](data/matrix), or copy [Daytona](data/matrix/daytona.json) to `data/candidates/<new-id>.json`.
+2. Follow the [field and pricing guide](data/CONTRIBUTING.md). Link official sources for each factual change. Explain billing assumptions, especially bundled usage, machine sizes, and required upgrades.
+3. Open a pull request. GitHub validates the file and builds the comparison. Maintainers regenerate derived files before merging profile changes and coordinate fighter art separately.
 
-## Add a provider
+A candidate stays off the live roster until reviewed. You can check one file locally with `npm run provider:check -- data/matrix/daytona.json`. The [research skill](.agents/skills/research-sandbox-provider/SKILL.md) is optional.
 
-Copy an existing dossier such as `data/providers/modal.json` into a new
-`data/providers/<provider-id>.json`. Update its identity, facts, sources, dates,
-capabilities, published prices and research notes for the exact product. Use
-`unknown` where evidence is missing. Open a PR with the dossier; artwork is optional.
-The initial research covers the 13 shipped provider fighters. A new dossier is a
-proposal and does not automatically add a fighter to the website.
+## Design a fighter
 
-The [research skill](.agents/skills/research-sandbox-provider/SKILL.md) can help
-prepare a dossier. See [research conventions](research/BRIEF.md) for evidence rules.
-If you prefer to suggest a provider or report a problem without editing JSON,
-[open an issue](https://github.com/pandemicsyn/sandboxwars/issues/new?template=provider.yml).
+Start with a brief or submit art. Include the provider, visual references you may use, one distinctive silhouette, a signature move with four short lines and at least two victory lines. A finisher is optional. Give it a different visual payoff from the regular move. Aim jokes at the product.
 
-## Optional local validation
+The [fighter skill](.agents/skills/create-sandbox-fighter/SKILL.md) covers the study sheet and combat poses. Use the [local preview](README.md#character-art-and-preview) to check transitions, both corners and transparency. Include prompt and reference filenames with generated assets. Use original work and respect third-party licenses.
 
-With Node.js 22.12 or newer, run `npm run validate`. No installation or credentials
-are needed. To check only your dossier, run:
+## Change the application
 
-```sh
-node scripts/validate-providers.mjs data/providers/<provider-id>.json
-```
+Use Node 26 and run `npm ci`, `npm run db:migrate:local`, then `npm run dev`. Open `/arena`, select **Cost** alone and try Daytona against E2B. This runs locally without a key. Use `npm run catalog:generate` after provider edits. Run `npm run validate`, `npm test` and `npm run build` before opening a PR. Document visible changes with a screenshot or short clip where useful.
 
-Unresolved questions belong in the dossier’s `research_notes`.
+Keep credentials, live configurations, databases, private logs and real evaluation responses out of commits and issues. The checks use local data and mocked model calls. Never run an unreviewed branch with production credentials. Report sensitive issues privately to the maintainer.
 
-## Provider avatars and artwork
-
-Use the [avatar skill](.agents/skills/create-sandbox-fighter/SKILL.md), its
-[reusable prompt](.agents/skills/create-sandbox-fighter/references/provider-prompt-template.json)
-and the approved E2B/Modal reference sheets. Save the expanded prompt and reference
-filenames with your artwork, preserve existing versions, and update the preview
-metadata. Inspect the standalone preview; `npm run validate:art` checks metadata.
-Maintainers handle website integration separately.
-
-Contributions are provided under this repository’s MIT license. Only submit
-material you are entitled to contribute, and keep confidential information out of
-files and discussions. Third-party names and marks remain their owners’ property.
+Your contributions are under the [MIT license](LICENSE). Only submit material you have the right to share. Bundled fonts retain their license notices. Provider trademarks belong to their respective owners.

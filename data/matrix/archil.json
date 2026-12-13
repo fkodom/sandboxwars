@@ -1,0 +1,108 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "archil",
+  "product": "Archil Sandboxes",
+  "plan": "Developer",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": true,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": true
+  },
+  "limits": {
+    "max_session_hours": 24,
+    "max_concurrency": 20,
+    "max_vcpu": 32,
+    "max_memory_gib": 64
+  },
+  "startup_claim": "unknown",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://archil.com/pricing",
+      "https://docs.archil.com/compute/sandboxes/introduction"
+    ],
+    "note": "Developer usage counts toward its $10 minimum. Assume managed disk is entirely active and deleted immediately after use. Combine $0.20/GiB-month active and $0.025/GB-month archive over 720 hours. Excludes transfer.",
+    "base": {
+      "monthly": 10,
+      "included": 10,
+      "cpu_hour": 0.055,
+      "gib_hour": 0.02,
+      "disk_gib_hour": 0.00031506048
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://docs.archil.com/compute/sandboxes/introduction",
+        "fields": [
+          "product",
+          "startup_claim",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "features.gpu",
+          "features.custom_images",
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.exposed_https_service",
+          "features.secrets_management",
+          "limits.max_session_hours",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "Persistent Firecracker sandboxes support OCI images, exposed ports, BYOC and pause with memory intact. Sessions pause after 24 hours on Developer. No GPU or self-hosted runtime documented here."
+      },
+      {
+        "url": "https://docs.archil.com/compute/sandboxes/firewall",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.secrets_management"
+        ],
+        "note": "Custom egress policies start on Developer. Credential brokering keeps secrets outside the guest."
+      },
+      {
+        "url": "https://archil.com/pricing",
+        "fields": [
+          "plan",
+          "limits.max_concurrency",
+          "features.free_tier"
+        ],
+        "note": "Developer allows 20 concurrent sandboxes. Compute accrues while running, including idle time until auto-pause. Paused storage remains billable."
+      },
+      {
+        "url": "https://docs.archil.com/concepts/branches-and-checkpoints",
+        "fields": [
+          "features.filesystem_snapshots"
+        ],
+        "note": "Checkpoints retain disk state for branching."
+      },
+      {
+        "url": "https://docs.archil.com/concepts/sharing-disks",
+        "note": "Multiple sandboxes can mount a common additional Archil disk. Each root disk is separate.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

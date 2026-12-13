@@ -1,0 +1,309 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "bffe9cf9-c28d-4cf3-b826-e9a6a2e0ac4c",
+  "prevIds": [
+    "7156b480-44c1-4ffc-ada2-1ab93e678ac2"
+  ],
+  "ddl": [
+    {
+      "name": "evaluations",
+      "entityType": "tables"
+    },
+    {
+      "name": "fights",
+      "entityType": "tables"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "cache_key",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "normalized_request",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "judge_request",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "judge_response",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "dataset_hash",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "prompt_version",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "model",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "cache_epoch",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "table": "evaluations"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "normalized_request",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "fighter_a",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "fighter_b",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "winner_fighter_id",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "outcome",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "workload",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "cache_key",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "dataset_hash",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "response_snapshot",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "table": "fights"
+    },
+    {
+      "columns": [
+        "cache_key"
+      ],
+      "nameExplicit": false,
+      "name": "evaluations_pk",
+      "table": "evaluations",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "fights_pk",
+      "table": "fights",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        {
+          "value": "dataset_hash",
+          "isExpression": false
+        },
+        {
+          "value": "created_at",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "evaluations_dataset_created_idx",
+      "entityType": "indexes",
+      "table": "evaluations"
+    },
+    {
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false
+        },
+        {
+          "value": "id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "fights_created_id_idx",
+      "entityType": "indexes",
+      "table": "fights"
+    },
+    {
+      "columns": [
+        {
+          "value": "fighter_a",
+          "isExpression": false
+        },
+        {
+          "value": "outcome",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "fights_a_outcome_idx",
+      "entityType": "indexes",
+      "table": "fights"
+    },
+    {
+      "columns": [
+        {
+          "value": "fighter_b",
+          "isExpression": false
+        },
+        {
+          "value": "outcome",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "fights_b_outcome_idx",
+      "entityType": "indexes",
+      "table": "fights"
+    }
+  ],
+  "renames": []
+}

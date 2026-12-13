@@ -1,0 +1,10 @@
+{
+  "tool": "image_gen.imagegen",
+  "prompt": "Edit target image 1 Freestyle v4; images 2 and 3 are style references E2B and Modal only. Create a revised transparent 3x3 pixel-art fighter atlas, 1254x1254. Preserve Freestyle identity, warm brown skin, dark twists, backwards cobalt cap, white varsity jacket with blue shoulder panels, light gray baggy trousers with blue stripes, white sneakers and cyan ankle lights. Mostly white and blue. Mature arcade pixel art.\nReplace the six idle frames with ONE coherent headphone-check gesture, facing right. Put headphones over his ears (rather than around neck) in all six idle frames. Feet, legs, hips and torso stay in exactly the same upright relaxed stance, same scale and positions within cells, NO squat, NO body sway. Near hand moves smoothly to touch the near earcup, small head nod, releases. Far arm relaxed at side throughout.\nRow 1: frame0 relaxed with near hand at upper chest, frame1 hand halfway toward earcup, frame2 hand touching earcup. Row2: frame3 holds earcup with tiny nod, frame4 hand halfway lowered, frame5 returns to identical frame0. Same face, proportions, footwear, clothing and headphone structure across all six. No extra hands, no changing gear, no idle damage. Small deliberate motion rather than dancing.\nBottom row preserve seated battered defeat, tired cap-tip victory, and clean large head-and-shoulders portrait from reference 1 with white/blue outfit. All full-body poses fully visible. Equal cell grid with generous transparent gutters, feet common baseline and consistent body size. Genuine transparent background, no text, no floor, no shadows, no checkerboard. Crisp selective pixel outlines and simple readable shading like refs 2/3.",
+  "reference_images": [
+    "freestyle-v4.png",
+    "e2b-v2.png",
+    "modal-v1.png"
+  ],
+  "transparent_background": true
+}

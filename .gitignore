@@ -1,5 +1,27 @@
 node_modules/
-.DS_Store
-*.log
-.env*
+dist/
+.wrangler/
 .dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Local evaluation requests/responses; publish reviewed datasets explicitly.
+.eval-cache/
+
+# Deployment overrides, credentials and local database snapshots
+wrangler.*.jsonc
+wrangler.toml
+wrangler.json
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+*.db-*
+.npmrc
+
+.cloudflare/

@@ -16,7 +16,6 @@ Preserve original sheets when revising. Inspect a new fighter beside E2B and Mod
 at the same displayed size before calling the style matched. Existing roster art
 has not all been harmonized to this baseline yet.
 
-Judge Jev uses the same portrait rendering in a fixed waist-up camera. Eight
-planned states: neutral, studying, skeptical, impressed, deliberating, verdict,
-half-blink and closed-eye blink. Reactions in a future product must follow actual
-evaluation state, not imply fabricated judgments. This local preview is art only.
+Judge Jev wears a hot-pink fur coat and holds a black scorecard in a fixed
+waist-up view. The six poses are neutral, studying, skeptical, impressed,
+deliberating and verdict. Match reactions to the actual evaluation state.

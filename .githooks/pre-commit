@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo 'Commit blocked: install Gitleaks v8 (macOS: brew install gitleaks).' >&2
+  exit 1
+fi
+node scripts/check-public-files.mjs
+exec gitleaks git --staged --pre-commit --config .gitleaks.toml --redact --no-banner

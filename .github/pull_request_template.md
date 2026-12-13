@@ -10,4 +10,4 @@
 
 <!-- Include prompt/reference locations and what you checked in the preview. Omit for research changes. -->
 
-<!-- GitHub runs validation automatically. Maintainers handle backend regeneration. -->
+<!-- GitHub runs validation automatically. Maintainers handle roster activation. Never include tokens or private configuration. -->

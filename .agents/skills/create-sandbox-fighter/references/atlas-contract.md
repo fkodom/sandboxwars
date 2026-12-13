@@ -67,3 +67,15 @@ subset where that preserves the intended motion.
 Record active/superseded versions in the study README and material continuity
 limitations in `REFINEMENT-NOTES.md`. Preserve exact prompts and reference paths
 in JSON alongside assets so the next character can reproduce the design process.
+
+## Combat sheet
+
+Combat uses a second transparent atlas with nine distinct poses. Look at `src/arena/assets/modal-combat.png` and `src/arena/assets/boat-combat.png` for timing and anatomy. Match the approved study character. Face right in source art and leave padding around every limb.
+
+| Row | Left | Center | Right |
+| --- | --- | --- | --- |
+| 1 | guard | dash | load |
+| 2 | jab | kick | block |
+| 3 | hurt | charge | upper |
+
+For a new integrated fighter use `src/arena/assets/<id>-combat.webp` and `src/arena/frames.json`. Each pose stores [left, top, width, height, hip pivot from left edge] in pixels. The renderer mirrors the entire character. Check foot contact, pivot registration, hit alignment and charge timing in both corners. Keep long coats, cables and effects out of adjoining cells.

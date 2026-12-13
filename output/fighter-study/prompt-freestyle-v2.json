@@ -1,0 +1,10 @@
+{
+  "tool": "image_gen.imagegen",
+  "references": [
+    "freestyle-v1.png"
+  ],
+  "prompt": "Edit this approved Freestyle fighter atlas only. Preserve character identity, adult proportions, cap, headphones, cream/burgundy jacket, dark trousers, shoes and nine-cell layout. Remove all stray red/orange pixels and colored fringe around the silhouettes, especially below shoes, above caps and along the portrait edges. Clean transparent alpha with crisp pixel-art outlines, no ground shadow. Repair the six idle frames for a subtle smooth breathing animation: identical planted feet, shoes, legs, arm positions, cap, face and outfit; only tiny 1-2 pixel chest/shoulder breathing changes across successive frames. No torso scale changes or clothing morphing. Give every cell comfortable transparent margins so nothing touches sheet edges. Keep defeat, victory and clean portrait as approved. True transparent PNG. Do not add text, background, extra accessories or injuries to idle/portrait. Keep square 3x3 atlas.",
+  "followup": "Clean alpha matte; remove stray fringe and ground shadows; preserve interior pixels and positions.",
+  "output": "freestyle-v2.png",
+  "note": "Near-transparent edge pixels remain (sampled red fringe alpha 1–3 of 255); assess on preview backdrop. Playback uses consistent top row, ping-pong with measured feet."
+}

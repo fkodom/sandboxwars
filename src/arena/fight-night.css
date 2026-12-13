@@ -1,0 +1,1629 @@
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
+/* Fight Night: one full-screen stage for select, the fight beats and the verdict. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.arena-main.fn-main:not(.step-rules) {
+  max-width: none;
+  padding: 0;
+}
+.fn-ticker {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px 0 22px;
+  background: #120d05 radial-gradient(#f0cf8c1f 1px, transparent 1.2px) 0 0 / 4px 4px;
+  border-bottom: 2px solid #6b5a33;
+  color: #f0cf8c;
+  font:
+    700 15px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-brand {
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.fn-ticker-rules {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 10px #f0cf8c80;
+}
+.fn-ticker-rules span + span:before {
+  content: '◆';
+  color: #6b5a33;
+  margin-right: 14px;
+}
+.fn-ticker-button {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  color: #f0cf8c;
+  background: #120d05;
+  border: 2px solid #6b5a33;
+  font:
+    700 12px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+a.fn-ticker-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.fn-ticker-button.quiet {
+  margin-left: 0;
+  color: var(--muted);
+  border-color: #3c4470;
+  background: transparent;
+}
+.fn-ticker-button:disabled {
+  opacity: 0.4;
+}
+.fn-availability {
+  margin: 0;
+}
+
+/* The screen stacks the stage and its HUD in one grid cell on wide screens. */
+.fn-screen {
+  display: grid;
+  height: calc(100dvh - 52px);
+  min-height: 680px;
+}
+.fn-screen > * {
+  grid-area: 1 / 1;
+}
+.fn-stage {
+  --floor: 7%;
+  --fw: min(46vh, 420px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0d17 center bottom / cover no-repeat;
+  image-rendering: pixelated;
+}
+/* Leave the space above the VC sign for the health bars and move names. */
+.fn-stage[data-arena='runway-capital'] {
+  background-size: 100% 84%;
+  background-color: #070819;
+}
+@media (max-width: 1050px) {
+  .fn-stage[data-arena='runway-capital'] {
+    background-size: auto 84%;
+  }
+}
+.fn-stage[data-arena='datacenter'] {
+  --floor: 15%;
+}
+.fn-stage[data-arena='vram-exchange'] {
+  --floor: 6%;
+}
+.fn-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #080914c0 0%, #0809141a 32%, #08091400 62%, #080914a6 100%);
+}
+.beat-error .fn-shade {
+  background: #808080;
+  mix-blend-mode: saturation;
+}
+.fn-fighters {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.fn-fighter {
+  position: absolute;
+  bottom: var(--floor);
+  width: var(--fw);
+  filter: drop-shadow(0 8px 12px #0009);
+  transition:
+    transform 0.25s ease-in,
+    opacity 0.3s;
+}
+.fn-fighter-0 {
+  left: 3%;
+}
+.fn-fighter-1 {
+  right: 3%;
+}
+.fn-judge {
+  position: absolute;
+  left: 50%;
+  bottom: var(--floor);
+  width: min(26vh, 230px);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 8px #000);
+  transition: opacity 0.3s;
+}
+.beat-select .fn-judge,
+.beat-versus .fn-judge {
+  opacity: 0;
+}
+
+.beat-waiting .fn-fighter,
+.beat-error .fn-fighter {
+  opacity: 0.4;
+}
+.beat-waiting .fn-judge {
+  bottom: auto;
+  top: 120px;
+}
+.beat-result .fn-judge {
+  bottom: auto;
+  top: 70px;
+  width: min(24vh, 210px);
+}
+
+/* Select: corners, tale of the tape, belt. */
+.fn-corner {
+  position: absolute;
+  top: 22px;
+  z-index: 4;
+  max-width: 34%;
+  display: grid;
+  gap: 4px;
+  padding: 6px 10px;
+  color: #f4ede3;
+  background: none;
+  border: 2px solid transparent;
+  text-align: left;
+  text-shadow: 2px 2px #0b0d17;
+}
+.fn-corner-0 {
+  left: 26px;
+}
+.fn-corner-1 {
+  right: 26px;
+  justify-items: end;
+  text-align: right;
+}
+.fn-corner.active {
+  border-color: #f4ede333;
+  background: #0b0d1766;
+}
+.fn-corner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 18px 'Jersey 10',
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0cf8c;
+  text-shadow:
+    0 0 14px #d7b17899,
+    2px 2px #0b0d17;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-corner-tag img {
+  width: 84px;
+  image-rendering: pixelated;
+}
+.fn-corner-tag.challenger {
+  color: var(--coral);
+  text-shadow:
+    0 0 14px #ff7a5999,
+    2px 2px #0b0d17;
+}
+.fn-name {
+  font:
+    700 clamp(36px, 4.6vw, 64px) / 1 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-name.champ {
+  color: #f6dca0;
+}
+.fn-corner small {
+  font-size: 14px;
+}
+.fn-corner-hint {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fn-corner.active .fn-corner-hint {
+  color: var(--cyan);
+}
+.fn-corner.locked .fn-name {
+  animation: fn-lock 0.5s steps(4);
+}
+@keyframes fn-lock {
+  0%,
+  50% {
+    color: #fff;
+    text-shadow: 0 0 20px #fff;
+  }
+}
+.fn-tape {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 3;
+  width: min(470px, 32vw);
+  transform: translateX(-50%);
+  padding: 12px 16px;
+  background: #090b1ad1;
+  border: 2px solid #3c4470;
+}
+.fn-tape h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  color: #f0cf8c;
+  letter-spacing: 0.16em;
+}
+.fn-tape dl {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.fn-tape dl div {
+  display: grid;
+  grid-template-columns: 1fr 74px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.fn-tape dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fn-tape dd:first-child {
+  text-align: right;
+}
+.fn-tape dt {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fn-tape p {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: #6d7091;
+}
+.fn-belt {
+  position: absolute;
+  z-index: 3;
+  width: 140px;
+  bottom: calc(var(--floor) + var(--fw) * 0.98);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px #f0cf8cb3);
+  animation: fn-bob 1.6s ease-in-out infinite;
+}
+.fn-belt-0 {
+  left: calc(3% + var(--fw) / 2 - 70px);
+}
+.fn-belt-1 {
+  right: calc(3% + var(--fw) / 2 - 70px);
+}
+.beat-result .fn-belt-1 {
+  animation:
+    fn-belt-transfer 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) both,
+    fn-bob 1.6s 1.1s ease-in-out infinite;
+}
+@keyframes fn-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes fn-belt-transfer {
+  from {
+    transform: translate(calc(-100vw + 6% + var(--fw)), -40px) rotate(-20deg);
+  }
+  60% {
+    transform: translate(0, -60px) rotate(10deg);
+  }
+}
+.fn-location {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 3;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c9cbdb;
+  text-shadow: 1px 1px #0b0d17;
+}
+
+/* HUD layer over the stage. */
+.fn-hud {
+  z-index: 5;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 22px;
+  pointer-events: none;
+}
+.fn-hud > * {
+  pointer-events: auto;
+}
+/* P1 / P2 tabs: which corner the next roster pick fills. */
+.fn-pickers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: -6px;
+}
+.fn-picker {
+  --cursor: #f0cf8c;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  background: #090b1acc;
+  border: 2px solid #3c4470;
+  text-align: left;
+  font:
+    700 12px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fn-picker.challenger {
+  --cursor: var(--coral);
+}
+.fn-picker b {
+  color: var(--cursor);
+  font:
+    700 22px 'Jersey 10',
+    monospace;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-picker strong {
+  margin-left: auto;
+  overflow: hidden;
+  color: #f4ede3;
+  font:
+    700 18px 'Jersey 10',
+    monospace;
+  font-size-adjust: cap-height 0.72;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fn-picker[aria-pressed='true'] {
+  color: #0b0d17;
+  background: var(--cursor);
+  border-color: var(--cursor);
+}
+.fn-picker[aria-pressed='true'] b,
+.fn-picker[aria-pressed='true'] strong {
+  color: #0b0d17;
+}
+.fn-picker[aria-pressed='true']:before {
+  content: '▶';
+  align-self: center;
+  font-size: 10px;
+}
+.fn-roster {
+  display: grid;
+  grid-template-columns: repeat(7, 70px);
+  gap: 30px 10px;
+  padding: 32px 18px 14px;
+  background: #090b1adb;
+  border: 2px solid #3c4470;
+}
+.fn-slot {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  background: #151935;
+  border: 2px solid #30344e;
+}
+.fn-slot .sprite-wrap {
+  width: 100%;
+}
+.fn-slot:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+.fn-slot:disabled {
+  cursor: not-allowed;
+}
+.fn-slot.champ,
+.fn-slot.challenger {
+  --cursor: #f0cf8c;
+  border-color: var(--cursor);
+}
+.fn-slot.challenger {
+  --cursor: var(--coral);
+}
+.fn-slot.champ:after,
+.fn-slot.challenger:after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 3px solid var(--cursor);
+  clip-path: polygon(
+    0 0,
+    30% 0,
+    30% 5px,
+    5px 5px,
+    5px 30%,
+    0 30%,
+    0 70%,
+    5px 70%,
+    5px calc(100% - 5px),
+    30% calc(100% - 5px),
+    30% 100%,
+    70% 100%,
+    70% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 70%,
+    100% 70%,
+    100% 30%,
+    calc(100% - 5px) 30%,
+    calc(100% - 5px) 5px,
+    70% 5px,
+    70% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.fn-slot-tag {
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  background: var(--cursor);
+  color: #0b0d17;
+  font:
+    700 12px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-slot.locked {
+  animation: fn-flash 0.5s steps(4);
+}
+@keyframes fn-flash {
+  0%,
+  50% {
+    box-shadow: 0 0 0 4px #fff;
+    filter: brightness(1.8);
+  }
+}
+.locked-slot {
+  border-style: dashed;
+}
+.locked-slot canvas {
+  filter: brightness(0.35);
+}
+.fn-slot-q {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    700 28px 'Jersey 10',
+    monospace;
+  color: var(--muted);
+  font-size-adjust: cap-height 0.72;
+}
+.fn-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.fn-actions .toggle {
+  background: #090b1ae6;
+}
+
+/* Fight beats. */
+@keyframes fn-pop {
+  from { transform: scale(1.8); opacity: 0; }
+}
+.fn-versus {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: #0b0d17cc;
+}
+.fn-versus-side {
+  position: absolute;
+  inset: 0;
+}
+.fn-versus-0 {
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  background: linear-gradient(90deg, #3c2c0eeb, #1c1408bf);
+  animation: fn-slide-left 0.35s ease-out both;
+}
+.fn-versus-1 {
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+  background: linear-gradient(270deg, #461810eb, #1e0c0abf);
+  animation: fn-slide-right 0.35s ease-out both;
+}
+@keyframes fn-slide-left {
+  from {
+    transform: translateX(-60%);
+  }
+}
+@keyframes fn-slide-right {
+  from {
+    transform: translateX(60%);
+  }
+}
+.fn-versus-side .sprite-wrap {
+  position: absolute;
+  top: 10%;
+  width: min(62vh, 40vw);
+  filter: drop-shadow(8px 8px 0 #0b0d17);
+}
+.fn-versus-0 .sprite-wrap {
+  left: 3%;
+}
+.fn-versus-1 .sprite-wrap {
+  right: 3%;
+}
+.fn-versus-side p {
+  position: absolute;
+  margin: 0;
+  display: grid;
+  font:
+    700 clamp(48px, 7vw, 96px) / 1 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  text-shadow: 6px 6px #0b0d17;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-versus-side small {
+  font-size: 18px;
+  letter-spacing: 0.14em;
+}
+.fn-versus-0 p {
+  left: 4%;
+  bottom: 14%;
+  color: #f6dca0;
+}
+.fn-versus-0 small {
+  color: #f0cf8c;
+}
+.fn-versus-1 p {
+  right: 4%;
+  top: 9%;
+  text-align: right;
+}
+.fn-versus-1 small {
+  color: var(--coral);
+}
+.fn-vs {
+  position: absolute;
+  inset: 34% 0 auto;
+  text-align: center;
+  font:
+    700 clamp(140px, 17vw, 230px) / 1 'Jersey 10',
+    monospace;
+  color: var(--coral);
+  text-shadow:
+    0 0 50px #ff7a59b3,
+    10px 10px #0b0d17;
+  transform: skew(-10deg);
+  animation: fn-pop 0.4s 0.15s ease-out both;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-versus-rules {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px;
+  text-align: center;
+  background: #120d05 radial-gradient(#f0cf8c1f 1px, transparent 1.2px) 0 0 / 4px 4px;
+  border-top: 2px solid #6b5a33;
+  color: #f0cf8c;
+  font:
+    700 20px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-replay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #0006 0 2px, transparent 2px 4px);
+}
+.fn-replay span {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  color: #fff;
+  font:
+    700 24px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  text-shadow: 2px 2px #000;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-hud-fight {
+  justify-self: end;
+}
+.fn-waiting {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.fn-waiting-title {
+  margin: 0;
+  position: absolute;
+  top: calc(140px + min(26vh, 230px));
+  white-space: nowrap;
+  font:
+    700 30px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  color: #f0cf8c;
+  text-shadow:
+    0 0 16px #d7b1788c,
+    3px 3px #0b0d17;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-bubble {
+  margin: 0;
+  padding: 8px 12px;
+  background: #f4ede3;
+  color: #0b0d17;
+  border: 2px solid #0b0d17;
+  font-weight: 700;
+  font-size: 14px;
+}
+.fn-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: min(480px, 90%);
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  border-color: #8a3f2c;
+}
+.fn-error h2 {
+  margin: 0;
+  color: var(--coral);
+  font-size: 30px;
+}
+.fn-error p {
+  margin: 0;
+}
+.fn-error .toggle-list {
+  justify-content: center;
+}
+
+/* Result: the judge's card. */
+.fn-title-line {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  margin: 0;
+  text-align: center;
+  font:
+    700 clamp(24px, 3vw, 36px) 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  color: #f0cf8c;
+  text-shadow:
+    0 0 16px #d7b1788c,
+    3px 3px #0b0d17;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-hud-result {
+  align-self: stretch;
+  justify-content: flex-end;
+  padding-top: clamp(60px, 100dvh - 710px, 250px);
+}
+.fn-hud-result.flipped {
+  padding-top: 70px;
+}
+.fn-decision + .fn-asterisk,
+.fn-decision + .fn-card-note {
+  margin-top: 16px;
+}
+.fn-shared {
+  margin: 0;
+  padding: 8px 12px;
+  background: #1b1830;
+  border: 1px solid #4b3f8f;
+  color: #c4baff;
+  font-size: 13px;
+}
+.fn-card-wrap {
+  width: min(560px, 100%);
+}
+.fn-card-wrap:has(.fn-card-back) {
+  width: min(960px, 100%);
+}
+.fn-card {
+  position: relative;
+  padding: 20px 26px 18px;
+  background: #f2e8d5 repeating-linear-gradient(0deg, #2a223010 0 1px, transparent 1px 28px);
+  color: #2a2230;
+  box-shadow:
+    0 0 0 3px #0b0d17,
+    8px 10px 0 #00000073;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  transform: rotate(-1.2deg);
+  animation: fn-card-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fn-card-back {
+  transform: rotate(0.5deg);
+  animation: fn-flip 0.35s ease-out both;
+}
+@keyframes fn-card-in {
+  from {
+    transform: translateY(40%) rotate(4deg);
+    opacity: 0;
+  }
+}
+@keyframes fn-flip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+.fn-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #2a2230;
+  font-size: 13px;
+}
+.arena-app .fn-card-head h2 {
+  margin: 0;
+  font:
+    400 14px 'Special Elite',
+    monospace;
+  letter-spacing: 0.08em;
+}
+.fn-card-facts {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.fn-card-facts div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px;
+}
+.fn-card-facts dt {
+  color: #6a5f70;
+}
+.fn-card-facts dd {
+  margin: 0;
+}
+.fn-card-rules {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.fn-card-rules caption {
+  text-align: left;
+  color: #6a5f70;
+  font-size: 12px;
+  padding-bottom: 4px;
+}
+.fn-card-rules th,
+.fn-card-rules td {
+  padding: 4px 6px;
+  border-bottom: 1px dashed #6a5f7066;
+  text-align: center;
+}
+.fn-card-rules th[scope='row'],
+.fn-card-rules thead th:first-child {
+  text-align: left;
+}
+.fn-card-rules thead th {
+  font-weight: 400;
+  color: #6a5f70;
+}
+.fn-card-rules td span[aria-hidden] {
+  font-size: 18px;
+}
+.mark-fits {
+  color: #2f5f93;
+}
+.mark-fails {
+  color: #c2412d;
+}
+.mark-unknown {
+  color: #6a5f70;
+}
+.fn-card-rules td.circled span[aria-hidden] {
+  outline: 2px solid #c2412d;
+  border-radius: 50%;
+  padding: 0 6px;
+}
+.fn-decision {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #6a5f70;
+  font-size: 20px;
+}
+.fn-stamp {
+  display: inline-block;
+  padding: 2px 14px;
+  border: 4px solid #c2412d;
+  color: #c2412d;
+  font:
+    700 clamp(30px, 4vw, 44px) 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  animation: fn-stamp 0.3s 0.5s ease-in both;
+  font-size-adjust: cap-height 0.72;
+}
+@keyframes fn-stamp {
+  from {
+    transform: scale(2.4) rotate(-14deg);
+    opacity: 0;
+  }
+}
+.fn-ruling {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 2px solid #2f5f93;
+  color: #2f5f93;
+  font-size: 12px;
+  transform: rotate(3deg);
+}
+.fn-ruling.replay {
+  border-color: #5b4bb0;
+  color: #5b4bb0;
+}
+.fn-asterisk {
+  margin: 10px 0 0;
+  color: #c2412d;
+  font-size: 13px;
+}
+.fn-card-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #6a5f70;
+}
+.fn-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.fn-card-foot a {
+  color: #c2412d;
+}
+.fn-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.fn-card-link {
+  padding: 4px 0;
+  min-height: 32px;
+  background: none;
+  border: 0;
+  color: #2a2230;
+  font:
+    400 15px 'Special Elite',
+    monospace;
+  text-decoration: underline;
+}
+.fn-card-link.red {
+  color: #c2412d;
+}
+.fn-signature {
+  font-size: 20px;
+  transform: rotate(-4deg);
+}
+.fn-receipts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  margin: 24px 10px 6px;
+}
+.fn-receipt {
+  position: relative;
+  padding: 20px 20px 22px;
+  background: #f7f4ec;
+  color: #1d1a22;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 6px 8px 0 #0006;
+  transform: rotate(-1.2deg);
+}
+.fn-receipt + .fn-receipt {
+  transform: rotate(1deg);
+  margin-top: 10px;
+}
+.fn-receipt:before,
+.fn-receipt:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: radial-gradient(circle at 6px -2px, transparent 7px, #f7f4ec 7.5px) repeat-x;
+  background-size: 12px 10px;
+}
+.fn-receipt:before {
+  top: -10px;
+  transform: scaleY(-1);
+}
+.fn-receipt:after {
+  bottom: -10px;
+}
+.fn-receipt p {
+  margin: 0;
+}
+.fn-receipt a {
+  color: inherit;
+}
+.fn-receipt-center {
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+.fn-receipt-rule {
+  border-top: 2px dashed #8a8490;
+  margin: 8px 0 !important;
+}
+.fn-receipt dl {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.fn-receipt dl div {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+}
+.fn-receipt dt {
+  text-transform: uppercase;
+}
+.fn-receipt dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Dialogs: change the card, fight stats. */
+.fn-dialog {
+  width: min(820px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  color: #f4ede3;
+  background: #0a0c1c;
+  border: 2px solid #d7b178;
+  box-shadow: 0 0 30px #d7b17840;
+}
+.fn-dialog::backdrop {
+  background: #05060cc4;
+  backdrop-filter: blur(2px);
+}
+.fn-stats-dialog {
+  width: min(1240px, calc(100vw - 24px));
+}
+.fn-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 20px;
+  background: #120d05 radial-gradient(#f0cf8c1f 1px, transparent 1.2px) 0 0 / 4px 4px;
+  border-bottom: 2px solid #6b5a33;
+}
+.arena-app .fn-dialog-head h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #f0cf8c;
+}
+.fn-dialog-head h2 small {
+  font:
+    500 14px 'Chakra Petch',
+    sans-serif;
+  text-transform: none;
+  color: #c9cbdb;
+}
+.fn-dialog-sub {
+  margin: 14px 20px 0;
+  color: #c9cbdb;
+  font-size: 14px;
+}
+.fn-rules-dialog .manual-rules {
+  padding: 14px 20px 0;
+}
+.fn-rules-dialog .manual-rules .hud {
+  padding: 14px 16px;
+}
+.new-tag {
+  margin-left: 4px;
+  padding: 0 4px;
+  background: #f0cf8c;
+  color: #0b0d17;
+  font-size: 9px;
+}
+.fn-link {
+  margin: 12px 20px 0;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  color: var(--cyan);
+  text-decoration: underline;
+  font-size: 13px;
+}
+.fn-dialog-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 20px;
+  background: #0d1024;
+  border-top: 2px solid #1e2238;
+}
+.fn-dialog-foot p {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  color: #c9cbdb;
+}
+.fn-dialog-foot b {
+  color: #f0cf8c;
+}
+.fn-dialog-foot .fight-button {
+  min-width: 0;
+  min-height: 52px;
+  font-size: 26px;
+  padding: 6px 24px;
+}
+.fn-stats {
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 22px;
+}
+.fn-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fn-stats .hud {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.arena-app .fn-stats h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--cyan);
+}
+.fn-bars {
+  display: grid;
+  gap: 8px;
+}
+.fn-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(80px, 1fr) 44px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.fn-bar-label {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fn-bar.lead .fn-bar-label {
+  font-weight: 700;
+}
+.fn-bar-track {
+  height: 12px;
+  background: #1a1d33;
+}
+.fn-bar-track span {
+  display: block;
+  height: 100%;
+  background: #6d7091;
+}
+.fn-bar.lead .fn-bar-track span {
+  background: #f0cf8c;
+}
+.fn-bar-value {
+  color: var(--muted);
+  text-align: right;
+}
+.fn-stats-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fn-stats-note.warm {
+  color: #ecd6b0;
+}
+.fn-strength {
+  flex: none;
+  padding: 2px 8px;
+  border: 3px solid #d7b178;
+  color: #d7b178;
+  font:
+    700 15px 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  font-size-adjust: cap-height 0.72;
+}
+.fn-bout {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.fn-bout div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+.fn-bout dt {
+  color: var(--muted);
+}
+.fn-bout dd {
+  margin: 0;
+}
+.fn-share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fn-share code {
+  color: #f0cf8c;
+  font-size: 13px;
+  word-break: break-all;
+}
+.fn-share .toggle {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.fn-case {
+  display: grid;
+  gap: 12px;
+}
+.arena-app .fn-case h3 {
+  font-size: 28px;
+  color: #f4ede3;
+}
+.fn-case > p {
+  margin: -6px 0 0;
+}
+.fn-case-paper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 30px;
+  padding: 18px 22px;
+  background: #f2e8d5;
+  color: #2a2230;
+  box-shadow: 0 0 0 3px #0b0d17;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 15px;
+}
+.fn-case-paper p {
+  margin: 0;
+}
+.fn-case-paper ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.fn-case-label {
+  margin-bottom: 6px !important;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6a5f70;
+}
+.fn-packet-list {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  background: #101121;
+}
+.fn-packet-list :is(th, td) {
+  padding: clamp(6px, 1.5vw, 16px);
+  border: 1px solid #353751;
+  vertical-align: top;
+}
+.fn-packet-list thead {
+  background: #201d39;
+  color: #ffe473;
+}
+.fn-packet-list th:first-child {
+  width: 28%;
+}
+.fn-packet-list tbody th {
+  color: var(--muted);
+}
+@media (max-width: 1050px) {
+  .fn-tape {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .fn-ticker {
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .fn-ticker-rules,
+  .fn-ticker-button.quiet {
+    display: none;
+  }
+  /* About stays reachable on phones; it is the only way out besides the logo. */
+  .fn-ticker-button.fn-ticker-about {
+    display: inline-flex;
+  }
+  .fn-ticker .fn-brand {
+    font-size: 17px;
+  }
+  .fn-ticker .fn-ticker-button {
+    padding: 0 8px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .fn-screen {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .fn-stage {
+    --fw: min(44vw, 230px);
+    --floor: 5%;
+    height: 54vh;
+    min-height: 360px;
+  }
+  .fn-fighter-0 {
+    left: 2%;
+  }
+  .fn-fighter-1 {
+    right: 2%;
+  }
+  .fn-corner {
+    top: 10px;
+    max-width: 48%;
+    padding: 2px 4px;
+  }
+  .fn-corner-0 {
+    left: 6px;
+  }
+  .fn-corner-1 {
+    right: 6px;
+  }
+  .fn-corner-tag {
+    font-size: 11px;
+  }
+  .fn-corner-tag img {
+    width: 52px;
+  }
+  .fn-name {
+    font-size: 26px;
+  }
+  .fn-corner small,
+  .fn-corner-hint {
+    display: none;
+  }
+  .fn-belt {
+    width: 76px;
+  }
+  .fn-belt-0 {
+    left: calc(2% + var(--fw) / 2 - 38px);
+  }
+  .fn-belt-1 {
+    right: calc(2% + var(--fw) / 2 - 38px);
+  }
+  .fn-hud {
+    padding: 16px 12px 24px;
+  }
+  .fn-roster {
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 34px 8px;
+    padding: 28px 10px 10px;
+  }
+  .fn-slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .fn-slot-tag {
+    font-size: 10px;
+  }
+  .fn-actions {
+    width: 100%;
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    padding: 12px 0 14px;
+    background: linear-gradient(#0b0d1700, #0b0d17 24%);
+  }
+  .fn-hud-result .fn-actions {
+    position: static;
+    background: none;
+  }
+  .fn-actions .fight-button {
+    font-size: clamp(24px, 6vw, 36px);
+    order: -1;
+    width: 100%;
+  }
+  .fn-actions .toggle {
+    flex: 1;
+  }
+  .fn-versus-side .sprite-wrap {
+    width: 58vw;
+  }
+  .fn-versus-0 .sprite-wrap {
+    top: 4%;
+  }
+  .fn-versus-1 .sprite-wrap {
+    top: auto;
+    bottom: 14%;
+  }
+  .fn-versus-1 p {
+    top: 6%;
+  }
+  .fn-versus-0 p {
+    bottom: 22%;
+  }
+  .fn-vs {
+    inset: 38% 0 auto;
+  }
+  .fn-versus-rules {
+    font-size: 14px;
+  }
+  .beat-result .fn-judge,
+  .beat-waiting .fn-judge {
+    top: auto;
+    bottom: var(--floor);
+    width: min(28vw, 130px);
+  }
+  .fn-waiting-title {
+    position: static;
+    font-size: 20px;
+    white-space: normal;
+  }
+  .fn-hud-result {
+    padding-top: 16px;
+  }
+  .fn-title-line {
+    top: auto;
+    bottom: calc(var(--floor) + var(--fw) * 1.05);
+    font-size: 20px;
+  }
+  .beat-result .fn-belt {
+    display: none;
+  }
+  .fn-card {
+    padding: 16px 16px 14px;
+  }
+  .fn-card-facts div {
+    grid-template-columns: 100px 1fr;
+  }
+  .fn-receipts,
+  .fn-stats-row,
+  .fn-case-paper {
+    grid-template-columns: 1fr;
+  }
+  .fn-receipts {
+    margin: 20px 0 6px;
+  }
+  .fn-dialog-foot {
+    flex-wrap: wrap;
+  }
+  .fn-dialog-foot p {
+    flex-basis: 100%;
+  }
+  .fn-bar {
+    grid-template-columns: minmax(0, 1fr) 70px 40px;
+  }
+  .fn-bout div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fn-belt,
+  .fn-card,
+  .fn-stamp {
+    animation: none !important;
+  }
+}
+.motion-disabled .fn-belt {
+  animation: none;
+}
+
+@media (max-width: 640px) {
+  .fn-picker {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 6px 10px;
+  }
+  .fn-picker strong {
+    width: 100%;
+    margin-left: 0;
+  }
+  .fn-picker[aria-pressed='true']:before {
+    display: none;
+  }
+}
+/* Smallest phones: keep the logo, Change the card and About on one line. */
+@media (max-width: 360px) {
+  .fn-ticker {
+    gap: 6px;
+    padding: 0 6px;
+  }
+  .fn-ticker .fn-brand {
+    font-size: 15px;
+  }
+  .fn-ticker .fn-ticker-button {
+    padding: 0 6px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+}
+
+.fn-method {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #393040;
+}
+.fn-receipt details {
+  margin: 8px 0;
+}
+.fn-receipt summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.fn-receipt a {
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+}
+.fn-card-rules, .fn-packet-list, .fn-stamp {
+  overflow-wrap: anywhere;
+}
+
+.beat-combat .fn-fighters {
+  display: none;
+}
+.fn-combat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+.fn-hud-fight {
+  flex-direction: row;
+}
+.fn-scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Keep the controls in the viewport. Long receipts scroll independently. */
+@media (min-width: 741px) {
+  .fn-screen.screen-result {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fn-hud-result {
+    min-height: 0;
+    width: 100%;
+    gap: 4px;
+    padding-bottom: 14px;
+  }
+  .fn-hud-result .fn-actions, .fn-hud-result .fn-shared {
+    flex: none;
+  }
+  .fn-hud-result .fn-card-wrap {
+    width: min(604px, 100%);
+    overflow: auto;
+    padding: 12px 22px 20px;
+  }
+  .fn-hud-result.flipped .fn-card-wrap {
+    width: min(1004px, 100%);
+  }
+}
+@media (min-width: 741px) and (max-height: 920px) {
+  .beat-result .fn-judge { top: 46px; width: min(21dvh, 175px); }
+  .beat-result .fn-title-line { top: 8px; font-size: 28px; }
+  .fn-card { padding: 14px 22px; }
+  .fn-card-facts { gap: 3px; margin-top: 9px; }
+  .fn-card-rules { margin-top: 8px; }
+  .fn-card-rules th, .fn-card-rules td { padding: 2px 5px; }
+  .fn-decision { margin-top: 8px; padding-top: 8px; }
+  .fn-decision + .fn-card-note, .fn-card-foot { margin-top: 8px; }
+  .fn-hud-result .fight-button { font-size: 32px; padding-block: 10px; }
+}
+
+@media (min-width: 741px) and (max-height: 750px) {
+  .fn-hud-result .fn-actions { gap: 8px; }
+  .fn-hud-result .fight-button { font-size: clamp(21px, 2.2vw, 28px); padding: 6px 14px; }
+  .fn-hud-result .toggle { padding-inline: 8px; }
+  .fn-hud-result .fn-shared { padding: 3px 8px; }
+  .fn-card-facts, .fn-card-rules { font-size: 13px; }
+  .fn-card-rules td span[aria-hidden] { font-size: 14px; }
+  .fn-card-rules th, .fn-card-rules td { padding-block: 1px; }
+  .fn-stamp { font-size: 32px; }
+}

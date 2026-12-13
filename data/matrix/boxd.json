@@ -1,0 +1,150 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "boxd",
+  "product": "boxd cloud",
+  "plan": "Pay as you go",
+  "features": {
+    "hosted": true,
+    "self_hosted": true,
+    "byoc": true,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": false,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": "unlimited",
+    "max_concurrency": "unknown",
+    "max_vcpu": 8,
+    "max_memory_gib": 32
+  },
+  "startup_claim": "Vendor benchmark: median 0.36 s from new machine to first command.",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "EUR",
+    "sources": [
+      "https://boxd.sh/pricing/"
+    ],
+    "note": "All requested memory is resident. Disk bills written bytes during the run. CPU is metered only while active.",
+    "base": {
+      "monthly": 0,
+      "active": true,
+      "cpu_hour": 0.039,
+      "gib_hour": 0.012,
+      "disk_gib_hour": 8e-05,
+      "increment_seconds": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://boxd.sh/pricing/",
+        "fields": [
+          "id",
+          "product",
+          "plan",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "limits.max_concurrency"
+        ],
+        "note": "Cloud Pay as you go advertises up to 8 vCPU/32 GiB. The pricing page separates self-host licensing and Scale BYOC. Usage is metered by the second. Running bills active CPU and resident RAM, standby bills resident RAM, and disk bills in all retained states."
+      },
+      {
+        "url": "https://boxd.sh/faq/",
+        "fields": [
+          "features.free_tier",
+          "limits.max_session_hours",
+          "features.custom_images",
+          "limits.max_concurrency"
+        ],
+        "note": "New accounts receive €30 in one-time credits. The FAQ gives no session cap and describes alternative distro images as vendor-assisted. It gives 50 starting machines and still lists 4 vCPU/16 GiB as self-serve. Newer plan and resource tables describe 8/32."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/resources",
+        "fields": [
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "A paid org starts at 50 saved machines per region, including stopped and hibernated VMs. Two regions give up to 100 total, matching the pricing page. Larger regional limits require approval. The default per-VM ceiling is 8 vCPU/32 GiB."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/disks",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "A standalone formatted disk outlives deletion of the machine and can be attached to another VM on its host. The root filesystem is deleted with the machine."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/snapshots",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "A reusable machine snapshot captures disk and live process state and can start a new VM from that state."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/resources",
+        "fields": [
+          "features.pause_resume"
+        ],
+        "note": "Standby and hibernation preserve memory and allow resume. Stopping discards memory."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/egress-allowlist",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "Lists accept hostnames, wildcard domains and IPv4 entries. The explicit none policy denies outbound destinations. Bound-secret destinations can be automatically allowed when configured."
+      },
+      {
+        "url": "https://boxd.sh/",
+        "fields": [
+          "features.exposed_https_service",
+          "features.secrets_management"
+        ],
+        "note": "Machines receive an HTTPS subdomain for serving applications. Organization-scoped secrets are managed by the platform."
+      },
+      {
+        "url": "https://boxd.sh/blog/daytona-sandbox-alternatives/",
+        "fields": [
+          "features.gpu",
+          "startup_claim"
+        ],
+        "note": "The vendor comparison shows no boxd GPU offering. Its benchmark reports a 0.36 s median from creating a new boxd machine to running a first command. The FAQ under-10 ms ready figure describes a different milestone."
+      },
+      {
+        "url": "https://docs.boxd.sh/reference/typescript-sdk",
+        "fields": [
+          "features.custom_images",
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "TypeScript accepts an image reference for fresh creation and named disk-and-memory snapshots for restore. Volumes attach by disk ID and self-serve sizes include 8 vCPU/32 GiB. The image field does not establish arbitrary registry access without vendor setup."
+      },
+      {
+        "url": "https://docs.boxd.sh/guides/disks",
+        "note": "A disk permits one attachment at a time.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

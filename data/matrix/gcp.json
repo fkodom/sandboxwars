@@ -1,0 +1,155 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "gcp",
+  "product": "Google Cloud Run Sandboxes (Preview)",
+  "plan": "Preview · request-based billing (Iowa, us-central1)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": false,
+    "pause_resume": false,
+    "network_isolation": true,
+    "egress_allowlist": false,
+    "exposed_https_service": false,
+    "secrets_management": false,
+    "shared_filesystem": false,
+    "free_tier": true
+  },
+  "limits": {
+    "max_session_hours": "unknown",
+    "max_concurrency": "unknown",
+    "max_vcpu": "unknown",
+    "max_memory_gib": "unknown"
+  },
+  "startup_claim": "Starts in milliseconds. Mean start, execute and stop took 500 ms in a 1,000-sandbox example",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://cloud.google.com/run/pricing",
+      "https://docs.cloud.google.com/run/quotas",
+      "https://docs.cloud.google.com/run/docs/configuring/services/memory-limits",
+      "https://docs.cloud.google.com/run/docs/configuring/services/sandboxes"
+    ],
+    "note": "Iowa request-based Cloud Run, one request per execution with no concurrent sharing or warm instances. Temporary files consume RAM, so disk is modeled at the RAM rate. A single request can last at most 60 minutes.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.0864,
+      "gib_hour": 0.009,
+      "disk_gib_hour": 0.009,
+      "per_run": 4e-07,
+      "increment_seconds": 0.1,
+      "max_hours": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://docs.cloud.google.com/run/docs/configuring/services/sandboxes#rest-api",
+        "fields": [
+          "features.custom_images",
+          "features.persistent_filesystem",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "The Admin API service revision PATCH configures sandboxLauncher, template image and template volume mounts. Template mounts must use the host revision's in-memory volume. This is not durable Cloud Storage, which needs separately configured persistence."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/reference/rest/v2/Container",
+        "fields": [
+          "features.gpu",
+          "features.exposed_https_service",
+          "features.secrets_management",
+          "features.pause_resume"
+        ],
+        "note": "This REST object describes the service's application container. Its sandboxLauncher flag permits launching nested sandboxes. The resources, ports and SecretKeySelector fields describe the host container, and cannot confirm corresponding guest capabilities."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+        "fields": [
+          "features.egress_allowlist"
+        ],
+        "note": "Cloud Run can route all service egress through a customer VPC with firewall controls. When explicitly enabled, sandbox egress reaches what the parent can reach, so this provides shared service-level policy rather than a verified per-sandbox allowlist."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/configuring/services/sandboxes",
+        "fields": [
+          "product",
+          "plan",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "features.custom_images",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "Cloud Run services are available with standard request-based billing. The nested sandbox feature remains Preview and runs only in a Cloud Run second-generation instance. A template can specify a custom image. Sandboxes share the service instance's allocated CPU and memory."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/configuring/services/memory-limits",
+        "fields": [
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "A service instance can be configured with 8 vCPU and 32 GiB. These are ceilings for the shared host instance, with no separately reservable per-sandbox allocation."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/quotas",
+        "fields": [
+          "limits.max_session_hours",
+          "limits.max_concurrency"
+        ],
+        "note": "Published 60-minute service request timeouts and instance/request quotas do not establish a detached sandbox lifetime or simultaneous sandbox count."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/code-execution",
+        "fields": [
+          "features.gpu",
+          "features.persistent_filesystem",
+          "features.network_isolation",
+          "features.secrets_management"
+        ],
+        "note": "Sandbox docs leave guest GPU access and a managed sandbox-scoped secret store unverified. Sandbox processes do not inherit host secrets. Outbound traffic is blocked by default. Sandbox disk is ephemeral, while selected paths or archives can use external Cloud Storage."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/reference/sandbox-cli",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "features.egress_allowlist",
+          "features.exposed_https_service"
+        ],
+        "note": "Tar and fork capture modified filesystem state without live processes, mounted files or temporary files. The CLI exposes an all-or-nothing guest egress flag. A guest pause state, corresponding compute charges, and HTTPS publication remain unverified."
+      },
+      {
+        "url": "https://cloud.google.com/run/pricing",
+        "fields": [
+          "plan",
+          "features.free_tier"
+        ],
+        "note": "Standard request-based service rates in Iowa, no committed spend. Monthly free usage is shared by billing account. Compute rounds to 100 ms. Idle charges apply only to configured minimum instances. Processes share the existing service instance resource charge."
+      },
+      {
+        "url": "https://cloud.google.com/blog/topics/developers-practitioners/google-cloud-run-sandboxes-are-in-public-preview",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "Google states startup occurs in milliseconds. Its 500 ms average measures a complete example including launching, running Python and stopping the sandbox, and is not a creation-only latency."
+      },
+      {
+        "url": "https://docs.cloud.google.com/run/docs/configuring/services/sandboxes",
+        "note": "In-memory mounts are isolated to each sandbox subdirectory.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

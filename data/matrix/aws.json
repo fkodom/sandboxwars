@@ -1,0 +1,198 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "aws",
+  "product": "Amazon Bedrock AgentCore Code Interpreter",
+  "plan": "AWS Paid plan, on-demand (US East, N. Virginia)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": false,
+    "custom_images": false,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": false,
+    "memory_snapshots": false,
+    "pause_resume": false,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": false,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": 8,
+    "max_concurrency": 1000,
+    "max_vcpu": 2,
+    "max_memory_gib": "unknown"
+  },
+  "startup_claim": "unknown",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://aws.amazon.com/bedrock/agentcore/pricing/",
+      "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html"
+    ],
+    "note": "US East Code Interpreter bills active CPU and peak memory. Assume the workload reaches peak memory immediately. Treat billed GB as decimal. Sessions are limited to 2 vCPUs and 8 GB. Commands over 15 minutes use asynchronous execution.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.0895,
+      "active": true,
+      "gb_hour": 0.00945,
+      "minimum_seconds": 1,
+      "increment_seconds": 1
+    },
+    "long": {
+      "unavailable": "The fixed Code Interpreter session has 8 GB. A full 8 GiB of usable memory cannot be assumed."
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-typescript-sdk-reference.html#ts-sdk-code-interpreter",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "The Code Interpreter TypeScript client starts and stops a session. AWS's data-plane stop contract explicitly makes the session unavailable and requires a new session to run again."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_StopCodeInterpreterSession.html",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "Stop terminates the session, releases resources, and explicitly precludes restart of that session. This operation does not establish a paused billing state."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_StartCodeInterpreterSession.html",
+        "fields": [
+          "features.persistent_filesystem",
+          "limits.max_session_hours"
+        ],
+        "note": "The start request can attach customer S3 Files or EFS access points through filesystemConfigurations. It creates a new session and enforces a maximum 28,800-second lifetime regardless of activity."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CodeInterpreterNetworkConfiguration.html",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The formal network mode union is PUBLIC, SANDBOX, or VPC. VPC mode requires a VpcConfig and applies customer-network controls. SANDBOX mode retains access to some AWS services."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_VpcConfig.html",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "VPC mode accepts security groups and subnets. Although requireServiceS3Endpoint appears in the generic CreateCodeInterpreter request shape, AWS says that option applies only to AgentCore Runtime."
+      },
+      {
+        "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
+        "fields": [
+          "product",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "startup_claim"
+        ],
+        "note": "The exact built-in tool has managed runtimes. Its FAQ has no measured startup claim. Published AgentCore Runtime startup figures describe a different feature."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-regions.html",
+        "fields": [
+          "plan"
+        ],
+        "note": "Code Interpreter is available in US East (N. Virginia). AWS publishes an unsegmented Code Interpreter rate card."
+      },
+      {
+        "url": "https://aws.amazon.com/free/",
+        "fields": [
+          "plan",
+          "features.free_tier"
+        ],
+        "note": "AgentCore requires an AWS Paid plan. The new-account credits are finite, and no recurring free Code Interpreter usage allotment is published."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",
+        "fields": [
+          "features.gpu",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "Default 1,000 concurrent active sessions per account is adjustable. Per-session hardware is fixed at 2 vCPU / 8 GB with no GPU. AWS labels memory GB without specifying its byte basis here."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateCodeInterpreter.html",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "Custom interpreter configuration exposes networking, roles, certificates and mounts. Execution uses the prebuilt managed runtimes without a deployment image option."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-session-characteristics.html",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_session_hours"
+        ],
+        "note": "Configurable timeout reaches eight hours. AWS describes session and file cleanup and microVM memory sanitization at termination. The service exposes no sandbox checkpoint or pause state, so it has no applicable published paused compute rate."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_InvokeCodeInterpreter.html",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "Clients invoke the managed AWS API and receive a result stream. The tool API does not publish a customer process or port as an HTTPS service."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-resource-management.html",
+        "fields": [
+          "features.network_isolation"
+        ],
+        "note": "SANDBOX mode still permits limited AWS service traffic, and custom VPC mode offers private-network controls. There is no all-off sandbox network mode in this list."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html",
+        "fields": [
+          "features.egress_allowlist",
+          "features.byoc"
+        ],
+        "note": "Custom VPC mode uses service-managed interfaces and customer subnet, security group and routing controls. Allowlisting is at the VPC layer. The official design keeps interpreter execution managed by AWS."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-root-ca-certificates.html",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "A custom tool can use an IAM execution role and Secrets Manager-backed trust certificates. The certificate integration does not establish general guest secret injection."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-filesystem-configurations.html",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "The session disk is ephemeral. Customer-managed VPC mounts for EFS or S3 Files can live across sessions and use their separate storage and I/O meters."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/security-credentials-management.html",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "AgentCore Code Interpreter provides execution-role credentials within the guest through the MicroVM Metadata Service. This covers managed AWS credentials."
+      },
+      {
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-filesystem-configurations.html",
+        "note": "Several sessions can use the same file system access point concurrently.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

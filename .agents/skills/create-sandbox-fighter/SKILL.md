@@ -69,7 +69,9 @@ study README and sheet links in `index.html`. The selectors and portrait gallery
 are generated from the roster; update any hard-coded count prose when adding a
 fighter. Keep approved characters unchanged unless the request includes them.
 
-Website integration is performed by maintainers in a separate repository.
+For a playable fighter, follow the combat sheet section of the atlas contract. Sketch a wind-up, hit and recovery for a product-specific move. Provide four varied callouts and at least two victory lines. Describe an optional distinct knockout and rivalry. Inspect src/arena/callouts.ts, specials.ts, choreography.ts and cinematics.ts before integration. Test readable captions and both corners on phone and desktop. The study preview covers idle and results only.
+
+Maintainers activate approved fighters in this repository.
 An art contribution updates this standalone preview, its prompts and metadata.
 It does not automatically add a shipped provider. Run `npm run validate:art`.
 

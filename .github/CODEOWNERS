@@ -1,0 +1,9 @@
+# Maintainer review for changes that can affect releases or run code in CI.
+/.github/ @pandemicsyn
+/.githooks/ @pandemicsyn
+/.gitleaks.toml @pandemicsyn
+/package*.json @pandemicsyn
+/scripts/ @pandemicsyn
+/wrangler.jsonc @pandemicsyn
+/vite.config.ts @pandemicsyn
+/worker/ @pandemicsyn

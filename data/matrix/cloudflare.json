@@ -1,0 +1,177 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "cloudflare",
+  "product": "Cloudflare Sandboxes (Sandbox SDK 1.0)",
+  "plan": "Workers Paid, Durable Object scheduling (public beta)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": false,
+    "pause_resume": false,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": true,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": "unlimited",
+    "max_concurrency": "unknown",
+    "max_vcpu": 4,
+    "max_memory_gib": 12
+  },
+  "startup_claim": "648 ms median time to interactive in a 100-sandbox burst benchmark",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://developers.cloudflare.com/containers/platform/pricing/",
+      "https://developers.cloudflare.com/containers/platform/limits/"
+    ],
+    "note": "Custom container with the requested CPU and RAM, at least 2 decimal GB of disk, and all Workers Paid container allowances available. Active CPU only. Excludes separate Worker and Durable Object usage.",
+    "base": {
+      "monthly": 5,
+      "cpu_hour": 0.072,
+      "active": true,
+      "gib_hour": 0.009,
+      "disk_gb_hour": 0.000252,
+      "minimum_disk_gb": 2,
+      "increment_seconds": 0.01,
+      "included_cpu_hours": 6.25,
+      "included_gib_hours": 25,
+      "included_disk_hours": 200
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://developers.cloudflare.com/containers/api/durable-object-container/",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_session_hours"
+        ],
+        "note": "start() defaults Internet access off. snapshotContainer() captures writable rootfs only, excluding mounts and live state. Restore reruns the entrypoint. Snapshot TTL is 30 days, renewed on restore. The six-hour inactivity setting is separate from runtime lifetime."
+      },
+      {
+        "url": "https://developers.cloudflare.com/containers/configuration/outbound-traffic/",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.secrets_management"
+        ],
+        "note": "With Internet disabled, only intercepted HTTP(S) is allowed and DNS is answered internally only for intercepted names. Worker entrypoints can implement destination rules and credential injection."
+      },
+      {
+        "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-manage-snapshots/",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.persistent_filesystem"
+        ],
+        "note": "The management REST API can list, get and delete stored rootfs snapshots. The Durable Object API handles capture and restore. It remains a filesystem snapshot capability under the beta policy."
+      },
+      {
+        "url": "https://developers.cloudflare.com/sandbox/",
+        "fields": [
+          "product",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc"
+        ],
+        "note": "Scope is full Linux Containers through SDK 1.0. Cloudflare hosts the microVMs. Local development is documented separately and the reviewed product docs establish no production self-hosting or customer-cloud deployment."
+      },
+      {
+        "url": "https://developers.cloudflare.com/changelog/post/2026-09-30-sandbox-sdk-1-0/",
+        "fields": [
+          "product",
+          "plan",
+          "features.custom_images",
+          "features.filesystem_snapshots"
+        ],
+        "note": "The SDK 1.0 release uses the public-beta Durable Object scheduling path, and container snapshots are also in public beta. The API can choose a customer image at each start."
+      },
+      {
+        "url": "https://developers.cloudflare.com/containers/platform/limits/",
+        "fields": [
+          "features.gpu",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "The published sizes have CPU, RAM and disk with no GPU option. Default per-instance maxima are 4 vCPU and 12 GiB. Concurrent CPU, RAM and disk have shared adjustable account quotas, so a fixed number of concurrent sandboxes is unverified."
+      },
+      {
+        "url": "https://developers.cloudflare.com/containers/faq/",
+        "fields": [
+          "limits.max_session_hours"
+        ],
+        "note": "Cloudflare imposes no fixed maximum runtime, but inactivity policy, host restarts and other platform events can stop an instance."
+      },
+      {
+        "url": "https://developers.cloudflare.com/containers/guides/snapshots/",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume"
+        ],
+        "note": "Public-beta container snapshots persist the filesystem and restore it to an instance started from the same image version. Restore restarts the image and does not recover live processes or memory."
+      },
+      {
+        "url": "https://developers.cloudflare.com/sandbox/files/mount-an-r2-bucket/",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "SDK 1.0 can mount an external R2 prefix through S3Mount, or use explicit filesystem snapshots. The normal container disk is ephemeral across stops."
+      },
+      {
+        "url": "https://developers.cloudflare.com/sandbox/network/",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.secrets_management"
+        ],
+        "note": "With Internet disabled, only explicitly intercepted destinations are reachable. Application code in a Worker chooses allowed HTTP(S) destinations and can attach a Worker-held secret before forwarding."
+      },
+      {
+        "url": "https://developers.cloudflare.com/sandbox/previews/serve-previews-on-their-own-hostnames/",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "A Worker can publish HTTPS previews on configured hostnames and proxy traffic to a sandbox port."
+      },
+      {
+        "url": "https://developers.cloudflare.com/containers/platform/pricing/",
+        "fields": [
+          "plan",
+          "features.free_tier"
+        ],
+        "note": "Containers require the $5 Workers Paid plan. Container resources are metered in 10 ms increments. Disk and memory accrue while running even if idle, CPU tracks usage, and compute stops billing when the container stops. Billing also includes separate Worker, Durable Object and regional egress meters. Snapshot beta is free."
+      },
+      {
+        "url": "https://blog.cloudflare.com/faster-agent-sandboxes/",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "Cloudflare reports ComputeSDK's Burst TTI benchmark for the new scheduler. Median client time-to-interactive was 648 ms when launching 100 concurrently. The page separately reports a large preliminary burst test."
+      },
+      {
+        "url": "https://developers.cloudflare.com/sandbox/files/mount-an-r2-bucket/",
+        "note": "Bucket mounts share backing data between sandboxes. Object storage semantics apply.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

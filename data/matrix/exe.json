@@ -1,0 +1,156 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "exe",
+  "product": "exe.dev Standalone VMs",
+  "plan": "Personal (entry 2 vCPU pool)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": true,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": false,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": false,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": "unknown",
+    "max_concurrency": 50,
+    "max_vcpu": 32,
+    "max_memory_gib": 64
+  },
+  "startup_claim": "Vendor test: three parallel new standalone VMs were ready in under 2 seconds.",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://exe.dev/pricing",
+      "https://exe.dev/docs/standalone-vms",
+      "https://exe.dev/docs/billing/usage"
+    ],
+    "note": "Personal subscription plus standalone compute. One vCPU with 2 GiB is half a unit. Larger VMs can exceed the shared pool size. Disk fits the account allowance.",
+    "base": {
+      "monthly": 15,
+      "unit": {
+        "cpu": 1,
+        "gib": 2,
+        "hour": 0.0525
+      },
+      "increment_seconds": 1
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://exe.dev/pricing",
+        "fields": [
+          "id",
+          "product",
+          "plan",
+          "features.hosted",
+          "features.free_tier",
+          "limits.max_concurrency"
+        ],
+        "note": "Personal starts at $15/month after a time-limited trial, with a 2 vCPU/4 GiB pool and a 50-VM limit. Larger Personal capacity selections have higher subscription fees."
+      },
+      {
+        "url": "https://exe.dev/docs/standalone-vms",
+        "fields": [
+          "features.hosted",
+          "limits.max_session_hours",
+          "limits.max_concurrency",
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "Standalone VMs can reach 32 vCPU / 64 GiB independently of the shared pool. Paused VMs use slots. No fixed session duration is published."
+      },
+      {
+        "url": "https://exe.dev/pricing/compare",
+        "fields": [
+          "features.self_hosted",
+          "features.byoc",
+          "features.gpu",
+          "features.custom_images",
+          "features.exposed_https_service"
+        ],
+        "note": "Managed HTTPS and custom Docker images are included. BYOC is Enterprise-only. The Personal table does not show self-hosted deployment or GPUs. Disk and outbound overages have separate rates."
+      },
+      {
+        "url": "https://exe.dev/deploy/sandbox",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "startup_claim"
+        ],
+        "note": "Pause writes memory to disk and preserves processes on resume. The disk remains while paused, and removal deletes it. Copy can preserve disk in a different VM. A vendor test started three parallel standalone VMs in under two seconds."
+      },
+      {
+        "url": "https://exe.dev/docs/vm-backups",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots"
+        ],
+        "note": "The generally available copy command creates a new VM from the saved disk. A separate restore-capable disk backup to customer S3 is in development preview. The ordinary root disk is removed at VM deletion."
+      },
+      {
+        "url": "https://exe.dev/deploy/typescript-sdk",
+        "fields": [
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "features.custom_images",
+          "features.filesystem_snapshots",
+          "features.persistent_filesystem",
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The TypeScript SDK supports container-image boot, standalone VMs, integration-only egress and copy-on-disk recovery. The copy excludes guest writes still in memory. Pause saves live state and resume can report a cold boot when it cannot recover memory."
+      },
+      {
+        "url": "https://exe.dev/docs/internet-access",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "The integrations policy blocks public internet while preserving platform metadata and attached integration destinations. The docs give no deny-all mode or general per-VM domain/CIDR list."
+      },
+      {
+        "url": "https://exe.dev/docs/integrations",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "Managed integration credentials are brokered at the edge, meeting the managed outbound credential definition. Availability and credential scope depend on the integration attached to the VM."
+      },
+      {
+        "url": "https://exe.dev/docs/https-api",
+        "fields": [
+          "features.filesystem_snapshots"
+        ],
+        "note": "The HTTPS command API documents cp as a supported operation with a dedicated timeout. The TypeScript SDK documents that it copies the disk into another VM. Standalone disk snapshots are represented by that copy workflow."
+      },
+      {
+        "url": "https://exe.dev/deploy/openworker",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "The deployment guide explicitly states that exe.dev VMs lack GPUs."
+      },
+      {
+        "url": "https://exe.dev/deploy/sandbox",
+        "note": "The documented persistence options do not describe simultaneous writable mounts of one shared volume.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

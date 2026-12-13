@@ -1,0 +1,671 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Chakra+Petch:wght@400;500;600;700&family=Special+Elite&display=swap');
+/* Teaser page in the arena's Fight Night look: same type, palette, stages and paper card. */
+:root {
+  font-family: 'Chakra Petch', sans-serif;
+  color: #f4ede3;
+  background: #0b0d17;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #36d8ff;
+  outline-offset: 4px;
+}
+.landing {
+  --coral: #ff7a59;
+  --cyan: #36d8ff;
+  --gold: #f0cf8c;
+  --muted: #a7a9bc;
+  min-height: 100vh;
+  background:
+    linear-gradient(#a7a9bc05 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, #a7a9bc05 1px, transparent 1px) 0 0 / 32px 32px,
+    #0b0d17;
+}
+.landing h1,
+.landing h2,
+.landing h3,
+.landing p {
+  margin: 0;
+}
+.landing h1,
+.landing h2,
+.landing h3,
+.ln-brand,
+.ln-ticker,
+.ln-corner,
+.ln-cta,
+.ln-stamp,
+.ln-steps li > span {
+  font-family: 'Jersey 10', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size-adjust: cap-height 0.72;
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  z-index: 20;
+  padding: 12px;
+  background: #fff;
+  color: #0b0d17;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* Gold marquee ticker, like the arena's fight header. */
+.ln-ticker {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 max(16px, calc((100vw - 1360px) / 2));
+  background: #120d05 radial-gradient(#f0cf8c1f 1px, transparent 1.2px) 0 0 / 4px 4px;
+  border-bottom: 2px solid #6b5a33;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+.ln-brand {
+  font-size: 26px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.ln-brand span {
+  color: var(--cyan);
+  text-shadow: 0 0 12px #36d8ff50;
+}
+.ln-brand b {
+  color: var(--coral);
+  text-shadow: 0 0 12px #ff7a5950;
+}
+.ln-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto !important;
+  font-size: 17px;
+  text-shadow: 0 0 10px #f0cf8c80;
+}
+.ln-status i {
+  width: 9px;
+  height: 9px;
+  background: var(--coral);
+  box-shadow: 0 0 10px var(--coral);
+  animation: ln-blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes ln-blink {
+  to {
+    opacity: 0.15;
+  }
+}
+.ln-motion {
+  min-height: 34px;
+  padding: 0 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 2px solid #3c4470;
+  font:
+    700 11px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ln-motion:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ln-nav {
+  display: flex;
+  gap: 20px;
+}
+.ln-brand + .ln-nav {
+  margin-left: auto;
+}
+.ln-nav a {
+  font:
+    700 12px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dadbea;
+}
+.ln-nav a:hover,
+.ln-nav a[aria-current] {
+  color: var(--cyan);
+}
+
+/* About: one paragraph and the links, nothing else. */
+.ln-about {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 16px 80px;
+  display: grid;
+  gap: 24px;
+}
+.ln-about h1 {
+  font-size: clamp(48px, 7vw, 72px);
+  line-height: 1;
+  color: var(--cyan);
+  text-shadow:
+    3px 3px 0 #0b0d17,
+    0 0 20px #36d8ff40;
+}
+.ln-about > p {
+  font-size: 18px;
+  line-height: 1.65;
+  color: #dadbea;
+}
+.ln-about > p a,
+.ln-note a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: #6b5a33;
+  text-underline-offset: 3px;
+}
+.ln-about > p a:hover,
+.ln-note a:hover {
+  color: var(--cyan);
+}
+.ln-links {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ln-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #090b1adb;
+  border: 2px solid #3c4470;
+  box-shadow: 4px 4px 0 #05060d;
+}
+.ln-links a:hover {
+  border-color: var(--gold);
+  transform: translate(-1px, -1px);
+}
+.ln-links span {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.ln-links strong {
+  font:
+    700 26px 'Jersey 10',
+    monospace;
+  font-size-adjust: cap-height 0.72;
+  color: #f4ede3;
+  white-space: nowrap;
+}
+.ln-links div {
+  display: grid;
+  gap: 4px;
+}
+.ln-links p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ln-links i {
+  color: var(--coral);
+  font-style: normal;
+}
+
+/* Hero: an arena stage with the exhibition pair. */
+.ln-stage {
+  --floor: 6%;
+  --fw: min(52vh, 440px);
+  position: relative;
+  height: min(86vh, 820px);
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0d17 center bottom / cover no-repeat;
+  image-rendering: pixelated;
+  border-bottom: 2px solid #3c4470;
+}
+.ln-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #080914e6 0%, #08091466 34%, #08091400 58%, #080914d9 100%);
+}
+.ln-title {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  padding: clamp(82px, 10vh, 106px) 16px 0;
+  text-align: center;
+}
+.ln-eyebrow {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ln-title h1 {
+  margin-top: 8px;
+  font-size: clamp(48px, 7vw, 112px);
+  line-height: 0.9;
+  color: #f4ede3;
+  text-shadow:
+    4px 4px 0 #0b0d17,
+    0 0 28px #ff7a5966;
+}
+.ln-title h1 span {
+  display: block;
+  color: var(--coral);
+}
+.ln-corner {
+  position: absolute;
+  top: 26px;
+  z-index: 4;
+  display: grid;
+  gap: 2px;
+  text-shadow: 2px 2px #0b0d17;
+}
+.ln-corner span {
+  color: var(--gold);
+  font-size: 17px;
+  letter-spacing: 0.12em;
+}
+.ln-corner strong {
+  font-size: clamp(34px, 3.4vw, 48px);
+  font-weight: 700;
+  color: var(--c);
+  text-shadow:
+    0 0 16px color-mix(in srgb, var(--c) 45%, transparent),
+    3px 3px #0b0d17;
+}
+.ln-corner-0 {
+  left: max(20px, 3vw);
+}
+.ln-corner-1 {
+  right: max(20px, 3vw);
+  justify-items: end;
+}
+.ln-fighter {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--floor);
+  width: var(--fw);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 8px 12px #0009);
+}
+.ln-fighter-0 {
+  left: 4%;
+}
+.ln-fighter-1 {
+  right: 4%;
+}
+.ln-marquee {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 10px 10px 20px;
+  background: #090b1ae6;
+  border: 2px solid #3c4470;
+  white-space: nowrap;
+}
+.ln-marquee p {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ln-marquee b {
+  color: var(--gold);
+}
+.ln-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: #120d05;
+  background: linear-gradient(#ffd98a, #e2a94a);
+  border: 2px solid #0b0d17;
+  box-shadow: 4px 4px 0 #0b0d17;
+}
+.ln-cta:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #0b0d17;
+}
+
+/* Jev's paper scorecard and the three-step flow. */
+.ln-band {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 64px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+.ln-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px;
+  padding: 20px 26px 20px 12px;
+  background: #f2e8d5 repeating-linear-gradient(0deg, #2a223010 0 1px, transparent 1px 28px);
+  color: #2a2230;
+  box-shadow:
+    0 0 0 3px #0b0d17,
+    8px 10px 0 #00000073;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  transform: rotate(-1.2deg);
+}
+.ln-card-art {
+  align-self: end;
+  aspect-ratio: 1;
+}
+.ln-card-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding-bottom: 46px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ln-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #2a2230;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.ln-card-foot {
+  font-size: 13px;
+  color: #6a5f70;
+}
+.ln-stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  padding: 0 12px;
+  border: 4px solid #c2412d;
+  color: #c2412d;
+  font-size: 34px;
+  transform: rotate(-8deg);
+  opacity: 0.9;
+}
+.ln-steps {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ln-steps li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.ln-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-size: 32px;
+  color: #120d05;
+  background: var(--gold);
+  box-shadow: 3px 3px 0 #6b5a33;
+}
+.ln-steps h2 {
+  font-size: 30px;
+  color: var(--cyan);
+  text-shadow: 0 0 12px #36d8ff40;
+}
+.ln-steps p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Character-select grid of locked fighters. */
+.ln-lineup {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px 28px 72px;
+}
+.ln-heading {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 26px;
+}
+.ln-heading h2 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+  text-shadow: 3px 3px #0b0d17;
+}
+.ln-roster {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 22px;
+  list-style: none;
+  background: #090b1adb;
+  border: 2px solid #3c4470;
+}
+.ln-slot {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.ln-slot-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #151935;
+  border: 2px solid #30344e;
+  overflow: hidden;
+}
+.ln-slot { color: inherit; text-decoration: none; }
+.ln-slot:focus-visible .ln-slot-art,
+.ln-slot:hover .ln-slot-art {
+  border-color: var(--gold);
+}
+.ln-slot h3 {
+  overflow-wrap: anywhere;
+  font-size: clamp(14px,1.6vw,19px);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.ln-note {
+  margin-top: 16px !important;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Shared sprite canvas sizing. */
+.sprite-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sprite-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: opacity 0.25s;
+}
+.sprite-wrap.loading canvas,
+.sprite-wrap.error canvas {
+  opacity: 0;
+}
+.asset-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--muted);
+}
+.ln-slot .asset-status {
+  display: none;
+}
+
+.landing.still .ln-status i {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ln-status i {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ln-band {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 48px 16px;
+  }
+  .ln-lineup {
+    padding: 16px 16px 56px;
+  }
+}
+@media (max-width: 640px) {
+  .ln-ticker {
+    gap: 10px;
+  }
+  .ln-brand {
+    font-size: 21px;
+  }
+  .ln-status {
+    font-size: 14px;
+  }
+  .ln-motion {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .ln-status {
+    display: none;
+  }
+  .ln-nav {
+    margin-left: auto;
+  }
+  .ln-links a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .ln-links strong {
+    font-size: 22px;
+  }
+  .ln-links span {
+    font-size: 11px;
+  }
+  .ln-card .ln-card-body {
+    padding-bottom: 64px;
+  }
+  .ln-stage {
+    --fw: min(50vw, 230px);
+    --floor: 15%;
+    height: 78vh;
+    min-height: 540px;
+  }
+  .ln-title {
+    padding-top: 84px;
+  }
+  .ln-corner {
+    top: 14px;
+  }
+  .ln-corner span {
+    font-size: 13px;
+  }
+  .ln-fighter-0 {
+    left: -2%;
+  }
+  .ln-fighter-1 {
+    right: -2%;
+  }
+
+  .ln-marquee {
+    left: 16px;
+    right: 16px;
+    transform: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    white-space: normal;
+    text-align: center;
+  }
+  .ln-cta {
+    width: 100%;
+    justify-content: center;
+  }
+  .ln-card {
+    grid-template-columns: 96px 1fr;
+    padding: 16px 16px 16px 8px;
+  }
+  .ln-roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+  .ln-slot h3 {
+    font-size: 16px;
+  }
+}
+
+/* Keep the longest motion-control label inside narrow phone viewports. */
+@media (max-width: 380px) {
+  .ln-ticker {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .ln-brand {
+    font-size: 18px;
+  }
+  .ln-motion {
+    padding-inline: 4px;
+    font-size: 9px;
+  }
+}

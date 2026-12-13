@@ -1,0 +1,196 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "tensorlake",
+  "product": "Tensorlake Sandboxes",
+  "plan": "Usage Credits (prepaid)",
+  "features": {
+    "hosted": true,
+    "self_hosted": true,
+    "byoc": true,
+    "gpu": true,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": true,
+    "shared_filesystem": false,
+    "free_tier": true
+  },
+  "limits": {
+    "max_session_hours": 24,
+    "max_concurrency": 100,
+    "max_vcpu": 4,
+    "max_memory_gib": "unknown"
+  },
+  "startup_claim": "460 ms create in the vendor’s Ubuntu Minimal SDK demo.",
+  "billing": {
+    "checked_at": "2026-12-12",
+    "currency": "USD",
+    "sources": [
+      "https://www.tensorlake.ai/pricing"
+    ],
+    "note": "Usage Credits at face value with active CPU metering. Excludes unused prepaid balance and whole-CU rounding. Packs start at $5. Pro has a separate $250 commitment with lower rates. GB treated as decimal.",
+    "base": {
+      "monthly": 0,
+      "cpu_hour": 0.07,
+      "active": true,
+      "cpu_floor": 0.2,
+      "gb_hour": 0.015,
+      "disk_gb_hour": 0.0002
+    }
+  },
+  "evidence": {
+    "checked_at": "2026-12-12",
+    "sources": [
+      {
+        "url": "https://www.tensorlake.ai/pricing",
+        "fields": [
+          "id",
+          "product",
+          "plan",
+          "features.hosted",
+          "features.self_hosted",
+          "features.byoc",
+          "features.gpu",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_concurrency",
+          "limits.max_session_hours",
+          "limits.max_vcpu",
+          "limits.max_memory_gib",
+          "features.free_tier"
+        ],
+        "note": "Usage Credits allows 100 concurrent sandboxes, 24-hour sessions, 4 vCPUs and 16 GB RAM (GiB unspecified). Free is ongoing. Enterprise supports on-prem or VPC. GPU reservations are separate."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/api-reference/v2/sandboxes/create",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "The Create Sandbox request documents secret_names for injecting named secrets. Verified Free accounts can set up to two hours, unverified accounts one."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/lifecycle",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "Named sandboxes preserve files, memory and running processes on suspension and resume under the same ID. Ephemeral sandboxes terminate on timeout."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/snapshots",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots",
+          "features.persistent_filesystem"
+        ],
+        "note": "Completed snapshots persist after termination. Filesystem capture is the default. Memory snapshots include running processes."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/mount-filesystems",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "Separately created cloud filesystems can be mounted into replacement sandboxes. That is distinct from persisting the Free sandbox root filesystem, where restore depends on a usable snapshot."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/gpu",
+        "fields": [
+          "features.gpu"
+        ],
+        "note": "GPU sandboxes use a different runtime and are granted by request. The Free plan does not list access to GPU instances."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/images",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "General sandbox docs support building or importing a custom image for a sandbox. The Free VM resource limits still apply."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/networking",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist",
+          "features.exposed_https_service"
+        ],
+        "note": "All outbound including DNS can be disabled, or selected domains and addresses allowed. The platform provides a sandbox HTTPS proxy with configurable user ports."
+      },
+      {
+        "url": "https://www.tensorlake.ai/",
+        "fields": [
+          "startup_claim"
+        ],
+        "note": "The homepage SDK demo displays a 460 ms sandbox creation using Ubuntu Minimal with default options. It gives no percentile or plan guarantee."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/api-reference/v2/sandboxes/snapshot",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "The REST API accepts filesystem and memory snapshots of running sandboxes."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/api-reference/v2/sandboxes/suspend",
+        "fields": [
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "The REST suspend operation preserves a named sandbox for resume."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/api-reference/v2/sandboxes/restart",
+        "fields": [
+          "features.persistent_filesystem",
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "A terminated sandbox can restart within 48 hours, using its latest usable snapshot or a fresh filesystem."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/filesystems/core-concepts",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "The TypeScript FilesystemClient creates a separate durable file system, with autosaved checkpoints and permanent snapshots. The storage API documents the mechanism without establishing a Free-plan allowance."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/sdk-reference",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "TypeScript creation options spell the memory field memoryMb and omit an option for named secrets. The SDK reference alone does not determine whether the similarly named field in the REST docs works."
+      },
+      {
+        "url": "https://github.com/tensorlakeai/claude-managed-agents-tensorlake-sandbox/blob/main/examples/managed-agent/README.md",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "This integration reports a server rejection of secret_names with an earlier SDK. The current Create Sandbox API explicitly documents named secret injection."
+      },
+      {
+        "url": "https://www.tensorlake.ai/blog/community-stateful-code-interpreter",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.pause_resume",
+          "features.memory_snapshots"
+        ],
+        "note": "Tensorlake describes a Free-tier workflow that preserves state between sessions, suspends, snapshots and forks. The lifecycle guide specifies what named suspension preserves."
+      },
+      {
+        "url": "https://docs.tensorlake.ai/sandboxes/lifecycle",
+        "note": "The documented persistence options do not describe simultaneous writable mounts of one shared volume.",
+        "fields": [
+          "features.shared_filesystem"
+        ]
+      }
+    ]
+  }
+}

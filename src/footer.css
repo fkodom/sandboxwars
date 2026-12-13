@@ -1,0 +1,102 @@
+/* Site footer: self-contained so the landing, About and arena pages can share it. */
+.ln-footer {
+  --gold: #f0cf8c;
+  --cyan: #36d8ff;
+  --coral: #ff7a59;
+  --muted: #a7a9bc;
+  padding: 36px max(16px, calc((100vw - 1360px) / 2)) 28px;
+  border-top: 2px solid #6b5a33;
+  background: #120d05;
+  color: var(--muted);
+  font:
+    400 13px/1.6 'Chakra Petch',
+    sans-serif;
+}
+.ln-footer p,
+.ln-footer h2 {
+  margin: 0;
+}
+.ln-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 1fr;
+  gap: 32px;
+}
+.ln-footer-grid > div,
+.ln-footer nav {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.ln-footer .ln-brand,
+.ln-footer h2 {
+  font-family: 'Jersey 10', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size-adjust: cap-height 0.72;
+}
+.ln-footer .ln-brand {
+  width: fit-content;
+  font-size: 24px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ln-footer .ln-brand span {
+  color: var(--cyan);
+  text-shadow: 0 0 12px #36d8ff50;
+}
+.ln-footer .ln-brand b {
+  color: var(--coral);
+  text-shadow: 0 0 12px #ff7a5950;
+}
+.ln-footer h2 {
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.ln-footer a:not(.ln-brand) {
+  color: #dadbea;
+  text-decoration: underline;
+  text-decoration-color: #6b5a33;
+  text-underline-offset: 3px;
+}
+.ln-footer nav a {
+  text-decoration: none;
+  width: fit-content;
+}
+.ln-footer a:not(.ln-brand):hover {
+  color: var(--cyan);
+}
+.ln-made {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ln-footer a.ln-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #6b5a33;
+  color: #dadbea;
+}
+.ln-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.ln-footer a.ln-icon:hover {
+  border-color: var(--cyan);
+}
+.ln-footer .ln-fineprint {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #3a2f1a;
+  font-size: 12px;
+  color: #8a8ba0;
+}
+@media (max-width: 640px) {
+  .ln-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
