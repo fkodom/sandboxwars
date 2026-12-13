@@ -11,7 +11,6 @@ import {
 import type { FightInput, PacketSchema } from '../data/contract';
 import type { Profile } from '../data/schema';
 import { estimate, assumptions } from '../data/cost';
-import benchmarks from '../data/benchmarks.json';
 import { PROVIDERS, DATASET_HASH } from './catalog';
 export { MODEL, PROMPT_VERSION, DATASET_HASH };
 export const MAX_JUDGE_RESPONSE_BYTES = 65536;
@@ -169,21 +168,12 @@ function checks(packet: Packet, rules: Rule[]) {
     }),
   );
 }
-const costKeys = new Set([
-  'estimated_monthly_usd',
-  'monthly_minimum_usd',
-  'included_usd',
-  'metered_usd',
-  'benchmark',
-  'cost_unavailable',
-]);
+const costKeys = new Set(['estimated_monthly_usd', 'calculation', 'benchmark', 'cost_unavailable']);
 function receipt(p: Packet) {
   const profile = PROVIDERS[p.fighterId];
-  const { billing, evidence } = profile;
+  const { pricing, evidence } = profile;
   const sources = evidence.sources;
   const f = p.facts;
-  const usd = (v: unknown) => '$' + Number(v).toFixed(2);
-  const eur = billing.currency === 'EUR';
   const cost =
     typeof f.benchmark === 'string'
       ? {
@@ -191,19 +181,7 @@ function receipt(p: Packet) {
           ...(typeof f.estimated_monthly_usd === 'number'
             ? { monthly: f.estimated_monthly_usd }
             : {}),
-          detail:
-            String(
-              f.cost_unavailable ??
-                usd(f.monthly_minimum_usd) +
-                  ' plan + ' +
-                  usd(f.metered_usd) +
-                  ' metered' +
-                  (f.included_usd ? ' less up to ' + usd(f.included_usd) + ' included' : '') +
-                  '.',
-            ) +
-            (eur ? ' €1 = $' + benchmarks.fx.usd_per_eur + ' on ' + benchmarks.fx.date + '.' : '') +
-            ' ' +
-            billing.note,
+          detail: String(f.cost_unavailable ?? f.calculation),
         }
       : undefined;
   const relevant = sources.filter((s) =>
@@ -234,13 +212,7 @@ function receipt(p: Packet) {
         ),
       )
       .map((s) => s.note),
-    sources: [
-      ...new Set([
-        ...relevant.map((s) => s.url),
-        ...(cost ? billing.sources : []),
-        ...(cost && eur ? [benchmarks.fx.source] : []),
-      ]),
-    ],
+    sources: [...new Set([...relevant.map((s) => s.url), ...(cost ? pricing.sources : [])])],
   };
 }
 // Compare rounded cents so a difference of exactly 5% is a draw in either order.

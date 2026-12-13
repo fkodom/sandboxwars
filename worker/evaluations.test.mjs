@@ -461,7 +461,7 @@ test('Jev sees differing features and billing context, scorecard retains shared 
     assert.equal(p.facts.pause_resume, undefined);
     assert.equal(p.facts.idle_compute_billed, undefined);
     assert.ok(p.facts.estimated_monthly_usd);
-    assert.equal(p.facts.monthly_minimum_usd, undefined);
+    assert.equal(p.facts.calculation, undefined);
   }
   assert.equal(h.calls.inference, 1);
 });

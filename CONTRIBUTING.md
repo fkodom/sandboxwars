@@ -5,7 +5,7 @@ Pick the smallest change that solves the problem. A typo can be a one-line GitHu
 ## Change provider facts or propose a new provider
 
 1. Edit **one JSON file** under [data/matrix](data/matrix), or copy [Daytona](data/matrix/daytona.json) to `data/candidates/<new-id>.json`.
-2. Follow the [field and pricing guide](data/CONTRIBUTING.md). Link official sources for each factual change. Explain billing assumptions, especially bundled usage, machine sizes, and required upgrades.
+2. Follow the [field and pricing guide](data/CONTRIBUTING.md). Link official sources for each factual change. Submit four monthly USD estimates with plans, worked calculations and any required upgrades. Give a reason for each unavailable price.
 3. Open a pull request. GitHub validates the file and builds the comparison. Maintainers regenerate derived files before merging profile changes and coordinate fighter art separately.
 
 A candidate stays off the live roster until reviewed. You can check one file locally with `npm run provider:check -- data/matrix/daytona.json`. The [research skill](.agents/skills/research-sandbox-provider/SKILL.md) is optional.

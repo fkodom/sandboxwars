@@ -115,13 +115,18 @@ test('profile rejects extra fields, negative fees, invented units and unbounded 
     );
   for (const change of [
     { hourly_rate: 12 },
-    { monthly: -1 },
+    { monthly_usd: -1 },
     { granularity: 'week' },
     { plan: 'x'.repeat(101) },
   ]) {
     assert.equal(
-      Profile.safeParse({ ...p, billing: { ...p.billing, base: { ...p.billing.base, ...change } } })
-        .success,
+      Profile.safeParse({
+        ...p,
+        pricing: {
+          ...p.pricing,
+          scenarios: { ...p.pricing.scenarios, rl: { ...p.pricing.scenarios.rl, ...change } },
+        },
+      }).success,
       false,
     );
   }
@@ -146,7 +151,7 @@ test('free tier filters locally and never changes commercial judging for eligibl
   for (const id of roster) {
     const packet = compare([id, id === 'boat' ? 'modal' : 'boat']);
     assert.doesNotMatch(
-      JSON.stringify(packet.state.providers),
+      JSON.stringify(judge.modelRequest(packet).state.providers),
       /free_tier|\bfree\b|trial|one-time|allowance/i,
     );
   }
@@ -164,16 +169,16 @@ test('free tier filters locally and never changes commercial judging for eligibl
   assert.equal(judge.summarizeJudge(qualified).winner, judge.summarizeJudge(compare(ids)).winner);
   assert.deepEqual(judge.modelRequest(qualified), judge.modelRequest(compare(ids)));
   assert.equal(qualified.state.providers.B.plan, 'Pro (iad1)');
-  assert.equal(qualified.state.providers.B.facts.monthly_minimum_usd, 20);
+  assert.equal(qualified.state.providers.B.facts.estimated_monthly_usd, 2552.01);
 });
 test('required outbound controls use the matching Boat plan for cost', () => {
   for (const rule of ['network_isolation', 'egress_allowlist']) {
     const { A } = make({ hardRequirements: [rule] }).state.providers;
-    assert.equal(A.facts.monthly_minimum_usd, 500);
+    assert.equal(A.facts.estimated_monthly_usd, 500);
     assert.equal(A.facts.max_concurrency, 1150);
     assert.match(A.plan, /500/);
   }
-  assert.equal(make({ workload: 'one-shot' }).state.providers.A.facts.monthly_minimum_usd, 20);
+  assert.equal(make({ workload: 'one-shot' }).state.providers.A.facts.estimated_monthly_usd, 20);
 });
 
 function pricing(
@@ -228,7 +233,7 @@ test('E2B one-shot regression with network and credentials', () => {
     if (result.winnerFighterId === 'e2b') wins.push(opponent);
     assert.equal(result.decision.reason, opponent === 'gcp' ? 'requirements' : 'cost');
   }
-  assert.deepEqual(wins, ['freestyle', 'cloudflare', 'gcp', 'modal', 'vercel']);
+  assert.deepEqual(wins, ['freestyle', 'cloudflare', 'gcp', 'vercel']);
 });
 test('cost tolerance, dominance and tradeoffs use selected priorities', () => {
   const req = pricing('e2b', 'daytona');
@@ -252,4 +257,17 @@ test('cost tolerance, dominance and tradeoffs use selected priorities', () => {
     custom_images: true,
     estimated_monthly_usd: 500,
   });
+});
+
+test('zero dollar estimates tie and receipts preserve the reviewed calculation', () => {
+  const result = judge.summarizeJudge(pricing('gcp', 'modal'));
+  assert.equal(result.winner, 'tie');
+  for (const p of Object.values(result.providers)) {
+    assert.equal(p.cost.monthly, 0);
+    assert.match(p.cost.detail, /\$/);
+  }
+  const rl = judge.summarizeJudge(pricing('boat', 'tensorlake', 'rl'));
+  assert.equal(rl.providers.B.plan, 'Pro');
+  assert.equal(rl.providers.B.cost.monthly, 807.08);
+  assert.match(rl.providers.B.cost.detail, /0\.042/);
 });

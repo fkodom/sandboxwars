@@ -27,24 +27,31 @@
     "max_memory_gib": "unknown"
   },
   "startup_claim": "unknown",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://aws.amazon.com/bedrock/agentcore/pricing/",
       "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html"
     ],
-    "note": "US East Code Interpreter bills active CPU and peak memory. Assume the workload reaches peak memory immediately. Treat billed GB as decimal. Sessions are limited to 2 vCPUs and 8 GB. Commands over 15 minutes use asynchronous execution.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.0895,
-      "active": true,
-      "gb_hour": 0.00945,
-      "minimum_seconds": 1,
-      "increment_seconds": 1
-    },
-    "long": {
-      "unavailable": "The fixed Code Interpreter session has 8 GB. A full 8 GiB of usable memory cannot be assumed."
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.54,
+        "plan": "AWS Paid plan, on-demand (US East, N. Virginia)",
+        "calculation": "4.166667 active vCPU-h × $0.0895 + 17.895697 GB-h × $0.00945 assuming peak memory from startup in us-east-1."
+      },
+      "short-agents": {
+        "monthly_usd": 21.68,
+        "plan": "AWS Paid plan, on-demand (US East, N. Virginia)",
+        "calculation": "166.666667 active vCPU-h × $0.0895 + 715.827883 GB-h × $0.00945 assuming peak memory from startup in us-east-1."
+      },
+      "long-agents": {
+        "unavailable": "The fixed Code Interpreter session has 8 GB. A full 8 GiB of usable memory cannot be assumed."
+      },
+      "rl": {
+        "unavailable": "Code Interpreter offers 2 vCPUs per session. This workload requires 4."
+      }
     }
   },
   "evidence": {

@@ -27,23 +27,36 @@
     "max_memory_gib": 64
   },
   "startup_claim": "Vendor test: three parallel new standalone VMs were ready in under 2 seconds.",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://exe.dev/pricing",
       "https://exe.dev/docs/standalone-vms",
       "https://exe.dev/docs/billing/usage"
     ],
-    "note": "Personal subscription plus standalone compute. One vCPU with 2 GiB is half a unit. Larger VMs can exceed the shared pool size. Disk fits the account allowance.",
-    "base": {
-      "monthly": 15,
-      "unit": {
-        "cpu": 1,
-        "gib": 2,
-        "hour": 0.0525
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 15.44,
+        "plan": "Personal (entry 2 vCPU pool)",
+        "calculation": "$15 Personal + 8.333333 h × 0.5 standalone units × $0.105 per unit-hour. Each unit provides 2 vCPU and 4 GiB. Disk included."
       },
-      "increment_seconds": 1
+      "short-agents": {
+        "monthly_usd": 32.5,
+        "plan": "Personal (entry 2 vCPU pool)",
+        "calculation": "$15 Personal + 166.666667 h × 1 standalone units × $0.105 per unit-hour. Each unit provides 2 vCPU and 4 GiB. Disk included."
+      },
+      "long-agents": {
+        "monthly_usd": 99.0,
+        "plan": "Personal (entry 2 vCPU pool)",
+        "calculation": "$15 Personal + 400 h × 2 standalone units × $0.105 per unit-hour. Each unit provides 2 vCPU and 4 GiB. Disk included."
+      },
+      "rl": {
+        "monthly_usd": 1065.0,
+        "plan": "Personal (entry 2 vCPU pool)",
+        "calculation": "$15 Personal + 5,000 h × 2 standalone units × $0.105 per unit-hour. Each unit provides 2 vCPU and 4 GiB. Disk included."
+      }
     }
   },
   "evidence": {

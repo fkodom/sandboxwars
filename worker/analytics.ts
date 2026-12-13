@@ -20,6 +20,7 @@ const eventSchema = z.strictObject({
 function routeLabel(path: string): (typeof routes)[number] {
   for (const route of ['health', 'catalog', 'evaluations', 'fights'] as const)
     if (path === `/api/${route}`) return route;
+  if (path.startsWith('/api/fights/')) return 'fights';
   if (path === '/api/admin' || path.startsWith('/api/admin/')) return 'admin';
   return 'unknown';
 }

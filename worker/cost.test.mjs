@@ -16,42 +16,44 @@ test('sanity checks for monthly rates, minimums, units and workload upgrades', (
   assert.equal(quote('exe', 'long-agents').estimated_monthly_usd, 99);
   assert.equal(quote('boat', 'rl').estimated_monthly_usd, 175);
   assert.equal(quote('boat', 'rl', ['network_isolation']).estimated_monthly_usd, 500);
-  assert.equal(quote('vercel').metered_usd, 1.95);
+  assert.equal(quote('vercel').estimated_monthly_usd, 20);
   assert.equal(quote('cloudflare').estimated_monthly_usd, 5);
   assert.ok(quote('gcp', 'long-agents').cost_unavailable);
   assert.ok(quote('aws', 'rl').cost_unavailable);
   assert.match(quote('prime-intellect', 'rl', [], '2026-12-23').cost_unavailable, /expired/);
 });
-test('round each execution before summing and apply CPU floor, credits, and starts', () => {
-  const p = JSON.parse(readFileSync('data/matrix/boxd.json', 'utf8'));
-  const rate = {
-    monthly: 3,
-    included: 1,
-    per_run: 0.002,
-    active: true,
-    cpu_floor: 0.8,
-    cpu_hour: 0.12,
-    gib_hour: 0.03,
-    increment_seconds: 60,
-  };
-  p.billing = { ...p.billing, currency: 'USD', base: rate };
-  assert.equal(
-    estimate(p, { workload: 'one-shot', hardRequirements: [] }, '2026-12-12').facts
-      .estimated_monthly_usd,
-    6.6,
-  );
-  assert.ok(Profile.safeParse(p).success);
+test('recurring allowances, shared memory and cheaper plans match worked examples', () => {
+  assert.equal(quote('modal').estimated_monthly_usd, 0);
+  assert.equal(quote('modal', 'short-agents').estimated_monthly_usd, 9.66);
+  assert.equal(quote('gcp').estimated_monthly_usd, 0);
+  assert.equal(quote('gcp', 'short-agents').estimated_monthly_usd, 31.08);
+  assert.equal(quote('freestyle', 'long-agents').estimated_monthly_usd, 60.31);
+  assert.equal(quote('freestyle', 'rl').estimated_monthly_usd, 1309.18);
+  assert.equal(quote('tensorlake', 'rl').estimated_monthly_usd, 807.08);
+});
+test('profiles require all four scenarios, current version, USD cents and a calculation or reason', () => {
+  const p = JSON.parse(readFileSync('data/matrix/boat.json', 'utf8'));
+  const { pricing } = p;
+  const valid = (change) => Profile.safeParse({ ...p, pricing: { ...pricing, ...change } }).success;
+  assert.ok(valid({}));
+  for (const change of [
+    { currency: 'EUR' },
+    { benchmark_version: 0 },
+    { sources: [] },
+    { scenarios: {} },
+    { overrides: [{ any_of: ['free_tier'], scenarios: pricing.scenarios }] },
+    { overrides: [{ any_of: ['not_a_rule'], scenarios: pricing.scenarios }] },
+  ])
+    assert.equal(valid(change), false);
   for (const patch of [
-    { gb_hour: 0.3 },
-    { cpu_hour: -1 },
-    { cpu_floor: 2 },
-    { increment_seconds: 0 },
-    { unit: { cpu: 1, gib: 2, hour: 0.03 } },
-    { cpu_options: [1, 2] },
-  ]) {
+    { monthly_usd: 0.001 },
+    { monthly_usd: -5 },
+    { plan: '' },
+    { calculation: ' ' },
+    { unavailable: 'no' },
+  ])
     assert.equal(
-      Profile.safeParse({ ...p, billing: { ...p.billing, base: { ...rate, ...patch } } }).success,
+      valid({ scenarios: { ...pricing.scenarios, rl: { ...pricing.scenarios.rl, ...patch } } }),
       false,
     );
-  }
 });

@@ -119,7 +119,7 @@ export async function fight(
       throw new Error('Unexpected fighters');
     const createdAt = new Date().toISOString();
     const snapshot = FightResponseSchema.parse({ ...result, fight: { id, createdAt } });
-    await db
+    const inserted = await db
       .insert(fights)
       .values({
         id,
@@ -135,8 +135,10 @@ export async function fight(
         createdAt,
       })
       .onConflictDoNothing()
-      .run();
-    const stored = await find();
+      .returning()
+      .get();
+    // Only a concurrent insert needs a lookup of the winning record.
+    const stored = inserted ?? (await find());
     if (!stored) throw new Error('Missing fight');
     return respond(stored);
   } catch {

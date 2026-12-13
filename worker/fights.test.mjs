@@ -106,8 +106,10 @@ test('fight replays are stable after cache/epoch changes; cached new runs count 
   const first = await h.run();
   assert.equal(first.status, 200);
   const result = await first.json();
+  assert.equal(h.calls.queries, 5);
   assert.equal(result.cache.hit, false);
   assert.equal((await h.run(ids[1])).status, 200);
+  assert.equal(h.calls.queries, 5 + 3);
   assert.equal(h.sqlite.prepare('select count(*) n from fights').get().n, 2);
 
   assert.equal(h.calls.inference, 1);
@@ -342,4 +344,77 @@ test('historical links preserve the original verdict after the matrix migration'
   assert.deepEqual(result.rawWinner, old.rawWinner);
   assert.equal(result.decision.reason, 'split');
   assert.equal(h.calls.inference, 1);
+});
+
+test('local decisions take only a fight lookup and insert', async () => {
+  const h = await harness();
+  const response = await h.run(ids[0], {
+    ...input,
+    selection: { ...input.selection, priorities: ['cost-efficiency'] },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(h.calls.queries, 2);
+  assert.equal(h.calls.inference, 0);
+});
+
+test('edge cache isolates public results, versions the catalog and never bypasses API gates', async (t) => {
+  const { app } = await bundle('worker/index.ts', 'routes');
+  const h = await harness();
+  const recorded = await (await h.run()).json();
+  const entries = new Map();
+  const pending = [];
+  Object.defineProperty(globalThis, 'caches', {
+    configurable: true,
+    value: {
+      default: {
+        async match(url) {
+          return entries.get(url)?.clone();
+        },
+        async put(url, value) {
+          entries.set(url, value);
+        },
+      },
+    },
+  });
+  t.after(() => delete globalThis.caches);
+  const get = async (path, method = 'GET') => {
+    const res = await app.fetch(
+      new Request('https://sandboxwars.dev/api/' + path, { method }),
+      h.env,
+      {
+        waitUntil(p) {
+          pending.push(p);
+        },
+      },
+    );
+    await Promise.all(pending);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    return res;
+  };
+  const path = 'fights/' + ids[0];
+  const before = h.calls.queries;
+  assert.deepEqual((await (await get(path + '?ignored=1')).json()).result, recorded);
+  assert.deepEqual((await (await get(path)).json()).result, recorded);
+  assert.equal(h.calls.queries, before + 1);
+  assert.equal([...entries.values()][0].headers.get('cache-control'), 'public, max-age=86400');
+  assert.equal((await get(path, 'POST')).status, 405);
+  assert.equal((await get('fights/' + ids[2])).status, 404);
+  h.sqlite.prepare("update fights set dataset_hash='old'").run();
+  assert.equal((await get(path + '/case')).status, 410);
+  assert.equal(entries.size, 1);
+  const catalog = await (await get('catalog')).json();
+  const catalogKey = [...entries.keys()].find((k) => k.includes('/catalog/'));
+  assert.ok(catalogKey.includes(catalog.datasetHash));
+  assert.equal(entries.get(catalogKey).headers.get('cache-control'), 'public, max-age=3600');
+  h.env.API_ENABLED = 'false';
+  assert.equal((await get(path)).status, 404);
+  assert.equal((await get('catalog')).status, 404);
+  h.env.API_ENABLED = 'true';
+  globalThis.caches.default.match = async () => {
+    throw Error('offline');
+  };
+  globalThis.caches.default.put = async () => {
+    throw Error('offline');
+  };
+  assert.deepEqual((await (await get(path)).json()).result, recorded);
 });

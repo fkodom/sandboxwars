@@ -27,22 +27,37 @@
     "max_memory_gib": 128
   },
   "startup_claim": "Vendor reports thousands of cached sandboxes can start within seconds.",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://docs.primeintellect.ai/sandboxes/overview",
       "https://www.primeintellect.ai/compute"
     ],
-    "note": "CPU-only launch pricing through December 22, 2026. Configure the requested disk explicitly. Prorate hourly rates for runtime since rounding is unspecified. No image or checkpoint retention.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.02,
-      "gib_hour": 0.0125,
-      "disk_gib_hour": 0.0002,
-      "minimum_disk_gib": 0.1,
-      "expires": "2026-12-22"
-    }
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.38,
+        "plan": "Pay as you go",
+        "calculation": "8.333333 vCPU-h × $0.02 + 16.666667 GiB-h RAM × $0.0125 + 8.333333 GiB-h disk × $0.0002. Launch rates through December 22, 2026."
+      },
+      "short-agents": {
+        "monthly_usd": 15.03,
+        "plan": "Pay as you go",
+        "calculation": "333.333333 vCPU-h × $0.02 + 666.666667 GiB-h RAM × $0.0125 + 166.666667 GiB-h disk × $0.0002. Launch rates through December 22, 2026."
+      },
+      "long-agents": {
+        "monthly_usd": 56.08,
+        "plan": "Pay as you go",
+        "calculation": "800 vCPU-h × $0.02 + 3,200 GiB-h RAM × $0.0125 + 400 GiB-h disk × $0.0002. Launch rates through December 22, 2026."
+      },
+      "rl": {
+        "monthly_usd": 901.0,
+        "plan": "Pay as you go",
+        "calculation": "20,000 vCPU-h × $0.02 + 40,000 GiB-h RAM × $0.0125 + 5,000 GiB-h disk × $0.0002. Launch rates through December 22, 2026."
+      }
+    },
+    "expires": "2026-12-22"
   },
   "evidence": {
     "checked_at": "2026-12-12",

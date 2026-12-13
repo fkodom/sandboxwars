@@ -60,7 +60,7 @@ const overview = [
   '',
   '## Monthly benchmark estimates in USD',
   '',
-  'See [how to contribute](CONTRIBUTING.md). Estimates use the listed plans with workload upgrades, no must-haves and no free credits. Open a provider for rates, exceptions and official sources.',
+  'See [how to contribute](CONTRIBUTING.md). Monthly USD assumes unused recurring allowances and no must-haves. Excludes trials and signup credits. Open a provider for the plan, arithmetic and official sources for each workload.',
   '',
   ...workloads.map((w) => '- ' + w + ' · ' + assumptions(w)),
   '',

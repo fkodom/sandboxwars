@@ -27,20 +27,35 @@
     "max_memory_gib": 32
   },
   "startup_claim": "Vendor benchmark: median 0.36 s from new machine to first command.",
-  "billing": {
+  "pricing": {
+    "currency": "USD",
+    "benchmark_version": 1,
     "checked_at": "2026-12-12",
-    "currency": "EUR",
     "sources": [
-      "https://boxd.sh/pricing/"
+      "https://boxd.sh/pricing/",
+      "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"
     ],
-    "note": "All requested memory is resident. Disk bills written bytes during the run. CPU is metered only while active.",
-    "base": {
-      "monthly": 0,
-      "active": true,
-      "cpu_hour": 0.039,
-      "gib_hour": 0.012,
-      "disk_gib_hour": 8e-05,
-      "increment_seconds": 1
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.39,
+        "plan": "Pay as you go",
+        "calculation": "(4.166667 active vCPU-h × €0.039 + 16.666667 resident GiB-h × €0.012 + 8.333333 written GiB-h × €0.00008) × 1.082 USD/EUR at the benchmark exchange rate."
+      },
+      "short-agents": {
+        "monthly_usd": 15.7,
+        "plan": "Pay as you go",
+        "calculation": "(166.666667 active vCPU-h × €0.039 + 666.666667 resident GiB-h × €0.012 + 166.666667 written GiB-h × €0.00008) × 1.082 USD/EUR at the benchmark exchange rate."
+      },
+      "long-agents": {
+        "monthly_usd": 58.46,
+        "plan": "Pay as you go",
+        "calculation": "(400 active vCPU-h × €0.039 + 3,200 resident GiB-h × €0.012 + 400 written GiB-h × €0.00008) × 1.082 USD/EUR at the benchmark exchange rate."
+      },
+      "rl": {
+        "monthly_usd": 941.77,
+        "plan": "Pay as you go",
+        "calculation": "(10,000 active vCPU-h × €0.039 + 40,000 resident GiB-h × €0.012 + 5,000 written GiB-h × €0.00008) × 1.082 USD/EUR at the benchmark exchange rate."
+      }
     }
   },
   "evidence": {

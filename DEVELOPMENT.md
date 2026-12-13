@@ -4,7 +4,7 @@ The [arena](https://sandboxwars.dev/arena) compares two sandbox products for a w
 
 ## Provider data
 
-Each provider has one [JSON file](data/matrix) with its rates, features, limits and official sources. Read the [submission guide](data/CONTRIBUTING.md) and [generated comparison](data/README.md).
+Each provider has one [JSON file](data/matrix) with four reviewed monthly prices, calculations, features, limits and official sources. Bump the benchmark version and recheck all quotes when workload assumptions change. Read the [submission guide](data/CONTRIBUTING.md) and [generated comparison](data/README.md).
 
 Run `npm run provider:check -- data/matrix/boxd.json` to validate a single file. A new candidate can be checked outside the roster before artwork exists. Maintainers add accepted IDs to `data/schema.ts` alongside fighter assets and callouts, then run `npm run catalog:generate` and `npm test`. Include the generated comparison, JSON Schema and Worker catalog in the backend change.
 

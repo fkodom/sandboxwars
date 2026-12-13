@@ -183,7 +183,7 @@ export default function FightStats({
             <ul>
               <li>Features cover the product across plans.</li>
               <li>Prices and limits use the named plan. Some features cost extra.</li>
-              <li>Cost uses commercial rates. Free tier checks availability only.</li>
+              <li>Cost includes recurring plan allowances. Free tier filters providers separately.</li>
             </ul>
           </div>
         </div>

@@ -26,10 +26,11 @@ export default function About() {
           Sandbox Wars is a totally unserious sandbox provider comparison. I’m just fucking around:
           the facts come from each provider’s public docs, and we don’t run speed tests. The house
           checks required features, calls a draw on matching facts and awards clear feature wins.
-          Jev judges the remaining matchups. We estimate monthly cost for each game mode using
-          commercial rates. The house treats estimates within 5% as tied. Free tier checks for
-          recurring free usage. Prices and limits use one example plan. Some features require a
-          different tier. If something’s wrong or your favorite sandbox is missing, let me know.
+          Jev judges the remaining matchups. Each game mode uses a reviewed monthly estimate with
+          recurring plan allowances. We exclude trials and signup credits. The house treats
+          estimates within 5% as tied. Free tier checks for recurring free usage. See each receipt
+          for the plan and calculation. Some features require a different tier. If something’s wrong
+          or your favorite sandbox is missing, let me know.
         </p>
         <p>
           The fighter profiles, the research behind them and the tools for adding a new provider

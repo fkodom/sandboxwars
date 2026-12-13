@@ -122,11 +122,9 @@ export const factLabel = (key: string) =>
       max_session_hours: 'Session limit (hours)',
       max_concurrency: 'Concurrent sessions',
       estimated_monthly_usd: 'Estimated monthly bill (USD)',
-      included_usd: 'Included usage credit (USD)',
-      metered_usd: 'Metered after bundled units (USD)',
+      calculation: 'How we priced it',
       summary: 'Pricing',
       startup_claim: 'Startup claim',
-      monthly_minimum_usd: 'Monthly minimum (USD)',
       pause_resume: 'Pause and resume',
       models: 'Billing models',
     }) as Record<string, string>

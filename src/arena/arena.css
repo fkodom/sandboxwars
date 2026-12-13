@@ -408,6 +408,62 @@ summary:focus-visible {
   font-size: 11px;
   background: #090b1acc;
 }
+/* Keep the action after the controls in keyboard order. */
+@media (min-width: 741px) {
+  .arena-header {
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  .step-rules {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    padding-top: 16px;
+  }
+  .step-rules .screen-intro {
+    gap: 4px;
+    margin: 0;
+  }
+  .step-rules h1 {
+    font-size: 42px;
+  }
+  .step-rules .screen-action {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+  .screen-action .fight-button {
+    line-height: 1;
+    font-size: 32px;
+    padding-inline: 28px;
+  }
+  .rules-layout {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1051px) and (max-height: 950px) {
+  .rules-layout .hud {
+    padding: 14px;
+  }
+  .rules-layout .manual-rules {
+    gap: 10px;
+  }
+  .rules-layout .manual-rules .hud {
+    gap: 8px;
+  }
+  .rules-layout .toggle {
+    padding: 6px 10px;
+    min-height: 36px;
+  }
+  .rules-layout .mode {
+    min-height: 60px;
+  }
+  .preset-panel p {
+    margin: 4px 0 10px;
+  }
+  .quick-picks .toggle {
+    gap: 2px;
+  }
+}
 @media (max-width: 1050px) {
   .arena-header {
     gap: 16px;

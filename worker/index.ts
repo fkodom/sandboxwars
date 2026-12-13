@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { apiAnalytics, type AnalyticsVariables } from './analytics';
-import { fight, fightRecord } from './fights';
+import { cachedPublicJson } from './edge-cache';
+import { fight, fightRecord, FightIdSchema } from './fights';
 import { admin } from './admin';
 import { evaluate } from './evaluations';
-import { getCatalog } from './catalog';
+import { MODEL, PROMPT_VERSION } from '../data/contract';
+import { DATASET_HASH, getCatalog } from './catalog';
 import { purgeStaleRows } from './maintenance';
 
 export const app = new Hono<{ Bindings: Env; Variables: AnalyticsVariables }>();
@@ -21,11 +23,14 @@ app.all('/api/health', (context) => {
     ? context.body(null, 200)
     : context.json({ status: 'ok', service: 'sandboxwars' });
 });
-app.all('/api/catalog', (context) => {
+app.all('/api/catalog', async (context) => {
   if (String(context.env.API_ENABLED) !== 'true') return context.json({ error: 'Not found' }, 404);
   if (!['GET', 'HEAD'].includes(context.req.method))
     return context.json({ error: 'Method not allowed' }, 405, { Allow: 'GET, HEAD' });
-  return context.req.method === 'HEAD' ? context.body(null, 200) : context.json(getCatalog());
+  if (context.req.method === 'HEAD') return context.body(null, 200);
+  return cachedPublicJson(context, `catalog/${DATASET_HASH}/${MODEL}/${PROMPT_VERSION}`, 3600, () =>
+    context.json(getCatalog()),
+  );
 });
 const cacheTelemetrySchema = z.object({ cache: z.object({ hit: z.boolean() }) });
 for (const [path, handler] of [
@@ -45,9 +50,13 @@ for (const [path, handler] of [
     return response;
   });
 }
-app.all('/api/fights/:id', (context) =>
-  fightRecord(context.req.raw, context.env, context.req.param('id'), 'result'),
-);
+app.all('/api/fights/:id', (context) => {
+  const id = context.req.param('id');
+  const load = () => fightRecord(context.req.raw, context.env, id, 'result');
+  const parsed = FightIdSchema.safeParse(id);
+  if (String(context.env.API_ENABLED) !== 'true' || !parsed.success) return load();
+  return cachedPublicJson(context, 'fights/' + parsed.data, 86400, load);
+});
 app.all('/api/fights/:id/case', (context) =>
   fightRecord(context.req.raw, context.env, context.req.param('id'), 'case'),
 );

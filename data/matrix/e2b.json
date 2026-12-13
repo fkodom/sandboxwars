@@ -27,28 +27,37 @@
     "max_memory_gib": 8
   },
   "startup_claim": "Prepared template snapshot load in ~80 ms",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://e2b.dev/pricing",
       "https://docs.e2b.dev/billing"
     ],
-    "note": "Hobby includes 25 GiB of disk and supports one continuous hour. Four-hour runs use Pro at $150/month plus metered compute. Excludes the one-time signup credit.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.0504,
-      "gib_hour": 0.0162,
-      "increment_seconds": 1
-    },
-    "long": {
-      "monthly": 150,
-      "cpu_hour": 0.0504,
-      "gib_hour": 0.0162,
-      "increment_seconds": 1,
-      "max_hours": 24,
-      "plan": "Pro",
-      "max_concurrency": 100
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.69,
+        "plan": "Hobby (metered usage)",
+        "calculation": "8.333333 vCPU-h × $0.0504 + 16.666667 GiB-h × $0.0162. Scratch disk included."
+      },
+      "short-agents": {
+        "monthly_usd": 27.6,
+        "plan": "Hobby (metered usage)",
+        "calculation": "333.333333 vCPU-h × $0.0504 + 666.666667 GiB-h × $0.0162. Scratch disk included."
+      },
+      "long-agents": {
+        "monthly_usd": 242.16,
+        "plan": "Pro",
+        "calculation": "$150 Pro for sessions over one hour + 800 vCPU-h × $0.0504 + 3,200 GiB-h × $0.0162. Scratch disk included.",
+        "max_hours": 24,
+        "max_concurrency": 100
+      },
+      "rl": {
+        "monthly_usd": 1656.0,
+        "plan": "Hobby (metered usage)",
+        "calculation": "20,000 vCPU-h × $0.0504 + 40,000 GiB-h × $0.0162. Scratch disk included."
+      }
     }
   },
   "evidence": {

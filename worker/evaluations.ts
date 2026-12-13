@@ -192,7 +192,7 @@ export async function evaluate(
   try {
     // Concurrent misses may make duplicate upstream calls. Unique-key insertion
     // preserves the first persisted valid result; every caller returns that row.
-    await db
+    const inserted = await db
       .insert(rows)
       .values({
         cacheKey: key,
@@ -206,8 +206,10 @@ export async function evaluate(
         createdAt: new Date().toISOString(),
       })
       .onConflictDoNothing()
-      .run();
-    const row = await find();
+      .returning()
+      .get();
+    // Only a concurrent insert needs a lookup of the winning record.
+    const row = inserted ?? (await find());
     if (!row) throw new Error('Missing persisted evaluation');
     return load(row, false);
   } catch {

@@ -27,20 +27,36 @@
     "max_memory_gib": 128
   },
   "startup_claim": "Linux sandbox creation in under 90 ms from code to execution",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://www.daytona.com/pricing",
       "https://www.daytona.com/docs/linux-sandboxes/cpu-cores",
       "https://www.daytona.com/docs/sandboxes"
     ],
-    "note": "Linux on AMD Zen 3 with SMT enabled. Set the guarantee and limit equal. One physical core is two vCPUs and half cores are supported. Ephemeral disk is free. Excludes volume discounts and signup credits.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.0353,
-      "gib_hour": 0.0113,
-      "increment_seconds": 1
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.48,
+        "plan": "Starter (v2)",
+        "calculation": "8.333333 vCPU-h ÷ 2 × $0.0706 per Zen 3 core-h with SMT + 16.666667 GiB-h × $0.0113. Ephemeral SSD included."
+      },
+      "short-agents": {
+        "monthly_usd": 19.3,
+        "plan": "Starter (v2)",
+        "calculation": "333.333333 vCPU-h ÷ 2 × $0.0706 per Zen 3 core-h with SMT + 666.666667 GiB-h × $0.0113. Ephemeral SSD included."
+      },
+      "long-agents": {
+        "monthly_usd": 64.4,
+        "plan": "Starter (v2)",
+        "calculation": "800 vCPU-h ÷ 2 × $0.0706 per Zen 3 core-h with SMT + 3,200 GiB-h × $0.0113. Ephemeral SSD included."
+      },
+      "rl": {
+        "monthly_usd": 1158.0,
+        "plan": "Starter (v2)",
+        "calculation": "20,000 vCPU-h ÷ 2 × $0.0706 per Zen 3 core-h with SMT + 40,000 GiB-h × $0.0113. Ephemeral SSD included."
+      }
     }
   },
   "evidence": {

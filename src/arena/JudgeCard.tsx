@@ -43,6 +43,9 @@ function Receipt({
               : '$' + provider.cost.monthly.toFixed(2) + ' / month'}
           </strong>
           <p>{provider.cost.benchmark}</p>
+          <p>
+            <b>How we priced it</b>
+          </p>
           <p>{provider.cost.detail}</p>
         </>
       )}

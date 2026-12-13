@@ -27,20 +27,35 @@
     "max_memory_gib": 64
   },
   "startup_claim": "unknown",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://archil.com/pricing",
       "https://docs.archil.com/compute/sandboxes/introduction"
     ],
-    "note": "Developer usage counts toward its $10 minimum. Assume managed disk is entirely active and deleted immediately after use. Combine $0.20/GiB-month active and $0.025/GB-month archive over 720 hours. Excludes transfer.",
-    "base": {
-      "monthly": 10,
-      "included": 10,
-      "cpu_hour": 0.055,
-      "gib_hour": 0.02,
-      "disk_gib_hour": 0.00031506048
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 10,
+        "plan": "Developer",
+        "calculation": "8.333333 vCPU-h × $0.055 + 16.666667 GiB-h RAM × $0.020 + 8.333333/720 months × ($0.20 active + 1.073742 × $0.025 archive) for 1 GiB. $10 minimum."
+      },
+      "short-agents": {
+        "monthly_usd": 31.72,
+        "plan": "Developer",
+        "calculation": "333.333333 vCPU-h × $0.055 + 666.666667 GiB-h RAM × $0.020 + 166.666667/720 months × ($0.20 active + 1.073742 × $0.025 archive) for 1 GiB. $10 minimum."
+      },
+      "long-agents": {
+        "monthly_usd": 108.13,
+        "plan": "Developer",
+        "calculation": "800 vCPU-h × $0.055 + 3,200 GiB-h RAM × $0.020 + 400/720 months × ($0.20 active + 1.073742 × $0.025 archive) for 1 GiB. $10 minimum."
+      },
+      "rl": {
+        "monthly_usd": 1901.58,
+        "plan": "Developer",
+        "calculation": "20,000 vCPU-h × $0.055 + 40,000 GiB-h RAM × $0.020 + 5,000/720 months × ($0.20 active + 1.073742 × $0.025 archive) for 1 GiB. $10 minimum."
+      }
     }
   },
   "evidence": {

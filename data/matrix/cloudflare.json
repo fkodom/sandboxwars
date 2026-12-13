@@ -27,25 +27,35 @@
     "max_memory_gib": 12
   },
   "startup_claim": "648 ms median time to interactive in a 100-sandbox burst benchmark",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://developers.cloudflare.com/containers/platform/pricing/",
       "https://developers.cloudflare.com/containers/platform/limits/"
     ],
-    "note": "Custom container with the requested CPU and RAM, at least 2 decimal GB of disk, and all Workers Paid container allowances available. Active CPU only. Excludes separate Worker and Durable Object usage.",
-    "base": {
-      "monthly": 5,
-      "cpu_hour": 0.072,
-      "active": true,
-      "gib_hour": 0.009,
-      "disk_gb_hour": 0.000252,
-      "minimum_disk_gb": 2,
-      "increment_seconds": 0.01,
-      "included_cpu_hours": 6.25,
-      "included_gib_hours": 25,
-      "included_disk_hours": 200
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 5.0,
+        "plan": "Workers Paid, Durable Object scheduling (public beta)",
+        "calculation": "$5 Workers Paid + 0 active vCPU-h × $0.072 + 0 GiB-h RAM × $0.009 + 0 GB-h disk × $0.000252 after 6.25 CPU, 25 RAM and 200 disk hours included. 2 GB minimum disk. Excludes Worker and Durable Object overages."
+      },
+      "short-agents": {
+        "monthly_usd": 22.36,
+        "plan": "Workers Paid, Durable Object scheduling (public beta)",
+        "calculation": "$5 Workers Paid + 160.416667 active vCPU-h × $0.072 + 641.666667 GiB-h RAM × $0.009 + 133.333333 GB-h disk × $0.000252 after 6.25 CPU, 25 RAM and 200 disk hours included. 2 GB minimum disk. Excludes Worker and Durable Object overages."
+      },
+      "long-agents": {
+        "monthly_usd": 62.08,
+        "plan": "Workers Paid, Durable Object scheduling (public beta)",
+        "calculation": "$5 Workers Paid + 393.75 active vCPU-h × $0.072 + 3,175 GiB-h RAM × $0.009 + 600 GB-h disk × $0.000252 after 6.25 CPU, 25 RAM and 200 disk hours included. 2 GB minimum disk. Excludes Worker and Durable Object overages."
+      },
+      "rl": {
+        "monthly_usd": 1086.79,
+        "plan": "Workers Paid, Durable Object scheduling (public beta)",
+        "calculation": "$5 Workers Paid + 9,993.75 active vCPU-h × $0.072 + 39,975 GiB-h RAM × $0.009 + 9,800 GB-h disk × $0.000252 after 6.25 CPU, 25 RAM and 200 disk hours included. 2 GB minimum disk. Excludes Worker and Durable Object overages."
+      }
     }
   },
   "evidence": {

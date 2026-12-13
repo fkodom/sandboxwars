@@ -27,20 +27,36 @@
     "max_memory_gib": "unknown"
   },
   "startup_claim": "Client create to runnable code in under 0.5 s at median on the new system",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://modal.com/pricing",
       "https://modal.com/docs/guide/sandbox-resources",
       "https://modal.com/docs/guide/sandboxes"
     ],
-    "note": "Non-preemptible. Request the benchmark resources without bursting. Modal bills the greater of request or use and equates one physical core to two vCPUs. Temporary root disk only. Excludes free credits.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.070956,
-      "gib_hour": 0.024012,
-      "increment_seconds": 1
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0,
+        "plan": "Starter",
+        "calculation": "8.333333 vCPU-h ÷ 2 × $0.141912 per physical core-h + 16.666667 GiB-h × $0.024012, less up to $30 monthly compute credit. Non-preemptible sandbox rates."
+      },
+      "short-agents": {
+        "monthly_usd": 9.66,
+        "plan": "Starter",
+        "calculation": "333.333333 vCPU-h ÷ 2 × $0.141912 per physical core-h + 666.666667 GiB-h × $0.024012, less up to $30 monthly compute credit. Non-preemptible sandbox rates."
+      },
+      "long-agents": {
+        "monthly_usd": 103.6,
+        "plan": "Starter",
+        "calculation": "800 vCPU-h ÷ 2 × $0.141912 per physical core-h + 3,200 GiB-h × $0.024012, less up to $30 monthly compute credit. Non-preemptible sandbox rates."
+      },
+      "rl": {
+        "monthly_usd": 2349.6,
+        "plan": "Starter",
+        "calculation": "20,000 vCPU-h ÷ 2 × $0.141912 per physical core-h + 40,000 GiB-h × $0.024012, less up to $30 monthly compute credit. Non-preemptible sandbox rates."
+      }
     }
   },
   "evidence": {

@@ -1,4 +1,5 @@
-import { roster } from './schema';
+import { roster, HARD_REQUIREMENTS } from './schema';
+export { HARD_REQUIREMENTS };
 import { z } from 'zod';
 
 export const WORKLOADS = {
@@ -13,26 +14,6 @@ export const PRIORITIES = {
   'workspace-recovery': 'Workspace recovery: recover files after replacement, not process memory',
   'custom-environments': 'Custom environments: runtime and dependency setup',
   'outbound-network-control': 'Outbound network control: documented policy mechanisms',
-} as const;
-export const HARD_REQUIREMENTS = {
-  hosted: 'Hosted service',
-  free_tier:
-    'Ongoing free sandbox usage, including recurring allowances. Trials and one-time credits do not qualify.',
-  self_hosted: 'Self-hosted deployment',
-  byoc: 'Bring your own cloud',
-  gpu: 'GPU availability',
-  custom_images: 'Custom container images',
-  shared_filesystem:
-    'Concurrent writable mounts of the same volume across sandboxes, including explicit sync',
-  persistent_filesystem: 'Persistent filesystem',
-  memory_snapshot_or_live_resume: 'Process memory snapshot or live resume',
-  egress_allowlist: 'Outbound network allowlist',
-  network_isolation: 'Disable outbound network access',
-  secrets_management:
-    'Secrets management: give sandboxed code or its outbound requests managed credentials; brokering that injects credentials without placing them in the sandbox counts',
-  filesystem_snapshots:
-    'Filesystem snapshots: save and restore or clone files; process memory is not required',
-  exposed_https_service: 'Expose an HTTPS service running inside the sandbox to external clients',
 } as const;
 export const MODEL = 'jev-1.13.0';
 export const PROMPT_VERSION = 'matrix-v6';

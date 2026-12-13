@@ -44,15 +44,22 @@ timeout and no automatic retry.
 
 ## How a fight is decided
 
-The Worker checks hard requirements against the [product matrix](../data/README.md). A provider qualifies when it documents every required feature. A sole qualifier wins. If both miss a requirement the result is `neither`. These decisions make zero inference calls and return `rawWinner: null`. Free tier checks ongoing free access separately from commercial cost. Trials and promotional credits do not qualify. Pricing and limits describe one example plan. Product features may require a different tier.
+The Worker checks hard requirements against the [product matrix](../data/README.md). A provider qualifies when it documents every required feature. A sole qualifier wins. If both miss a requirement the result is `neither`. These decisions make zero inference calls and return `rawWinner: null`. Free tier checks ongoing free access separately from commercial cost. Trials and promotional credits do not qualify. Each price names its plan. Product features may require a different tier.
 
-For cost, the Worker estimates monthly USD from the [workload assumptions](../data/benchmarks.json) and provider billing rules. Required network plans take precedence over workload upgrades. Cost-only comparisons settle locally. Prices within 5% of the cheaper estimate tie. A missing or expired rate or a known capacity mismatch produces a no contest after requirements. Free access never discounts this estimate.
+For Cost, the Worker reads the reviewed USD total for the selected [benchmark](../data/benchmarks.json). The first matching requirement override takes precedence. [Scenario instructions](../data/CONTRIBUTING.md) cover recurring allowances, minimums and upgrade plans. Cost-only comparisons settle locally. Prices within 5% of the cheaper estimate tie. An unavailable or expired quote or a capacity mismatch produces a no contest after requirements. Submitted arithmetic is displayed on the receipt and excluded from model prompts.
 
 With two priorities, a fighter wins locally if it leads on at least one selected fact and loses on none. Equal facts draw. With one non-cost priority, identical facts draw and a single custom image, network isolation or allowlist difference can decide the winner. Other comparisons use one binary Choice. Jev receives differing facts and comparable monthly totals. The case file retains the plan, cost inputs and applicable limits. Below 65% winning probability, Jev votes again with providers and labels reversed. Disagreement yields a split decision. Both calls count toward quota and the complete result is cached together.
 
 Shared links read stored verdicts without inference. Earlier fights retain outcomes and historical answer probabilities. The new card omits obsolete independent support votes. The case route rebuilds the current comparison and returns 410 after the dataset changes.
 
 ## Cache and rate limit
+
+The Worker caches successful public GET responses at the edge. Recorded fights
+use the fight ID for 24 hours. The catalog uses the dataset hash, model and
+prompt version for one hour, so a provider update switches keys on deploy.
+Bump the cache path version in `edge-cache.ts` for incompatible response changes.
+Clients still receive `no-store`. Case files always check the current dataset.
+Submissions, admin endpoints and errors bypass edge storage.
 
 D1 stores the normalized selection, exact judging request, raw validated response,
 versions and creation time. Its primary key hashes the canonical judging request,

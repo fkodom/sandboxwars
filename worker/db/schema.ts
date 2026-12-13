@@ -31,11 +31,7 @@ export const fights = sqliteTable(
     responseSnapshot: text('response_snapshot').notNull(),
     createdAt: text('created_at').notNull(),
   },
-  (table) => [
-    index('fights_created_id_idx').on(table.createdAt, table.id),
-    index('fights_a_outcome_idx').on(table.fighterA, table.outcome),
-    index('fights_b_outcome_idx').on(table.fighterB, table.outcome),
-  ],
+  (table) => [index('fights_created_id_idx').on(table.createdAt, table.id)],
 );
 
 // Fresh (paid) Jev judgments per visitor per UTC day; visitor is a day-salted IP hash.

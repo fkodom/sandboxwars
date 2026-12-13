@@ -10,6 +10,12 @@ as the source artwork and standalone contribution preview. A character request n
 recorded prompts, roster metadata, and a verified local preview. Respect requests
 for discussion or concepts only; those do not authorize image generation.
 
+## Connect a fighter to pricing
+
+Match the fighter ID to its provider JSON. Keep artwork and dialogue separate from pricing. For new providers or price changes follow the [research skill](../research-sandbox-provider/SKILL.md) and [scenario guide](../../../data/CONTRIBUTING.md). Art-only edits leave the profile untouched.
+
+Each provider supplies a reviewed monthly USD price, named plan and worked calculation for one-shot scripts, short agents, long agents and CPU rollouts, or a reason the scenario is unavailable. Prices include recurring allowances and exclude signup credits. With Cost selected, the arena uses the matching workload and any required plan upgrade. It compares the totals locally with a 5% tie margin. An unavailable price prevents a cost verdict between eligible fighters. Jev can weigh conflicting priorities. Players see the submitted arithmetic under View sources. Never hardcode a winner or a price into the fighter.
+
 ## Establish the design
 
 Read the [art direction](../../../output/fighter-study/ART-DIRECTION.md)

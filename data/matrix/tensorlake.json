@@ -27,20 +27,35 @@
     "max_memory_gib": "unknown"
   },
   "startup_claim": "460 ms create in the vendor’s Ubuntu Minimal SDK demo.",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://www.tensorlake.ai/pricing"
     ],
-    "note": "Usage Credits at face value with active CPU metering. Excludes unused prepaid balance and whole-CU rounding. Packs start at $5. Pro has a separate $250 commitment with lower rates. GB treated as decimal.",
-    "base": {
-      "monthly": 0,
-      "cpu_hour": 0.07,
-      "active": true,
-      "cpu_floor": 0.2,
-      "gb_hour": 0.015,
-      "disk_gb_hour": 0.0002
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.56,
+        "plan": "Usage Credits (prepaid)",
+        "calculation": "4.166667 active vCPU-h × $0.07 + 17.895697 GB-h RAM × $0.015 + 8.947849 GB-h disk × $0.0002. Prepaid usage at face value. Packs start at $5 and unused credits carry over."
+      },
+      "short-agents": {
+        "monthly_usd": 22.44,
+        "plan": "Usage Credits (prepaid)",
+        "calculation": "166.666667 active vCPU-h × $0.07 + 715.827883 GB-h RAM × $0.015 + 178.956971 GB-h disk × $0.0002. Prepaid usage at face value. Packs start at $5 and unused credits carry over."
+      },
+      "long-agents": {
+        "monthly_usd": 79.63,
+        "plan": "Usage Credits (prepaid)",
+        "calculation": "400 active vCPU-h × $0.07 + 3,435.973837 GB-h RAM × $0.015 + 429.49673 GB-h disk × $0.0002. Prepaid usage at face value. Packs start at $5 and unused credits carry over."
+      },
+      "rl": {
+        "monthly_usd": 807.08,
+        "plan": "Pro",
+        "calculation": "10,000 active vCPU-h × $0.042 + 42,949.67296 GB-h RAM × $0.009 + 5,368.70912 GB-h disk × $0.0001. Pro includes $250 usage against its $250 minimum.",
+        "max_concurrency": 1000
+      }
     }
   },
   "evidence": {

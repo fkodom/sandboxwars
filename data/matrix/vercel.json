@@ -27,30 +27,35 @@
     "max_memory_gib": "unknown"
   },
   "startup_claim": "Sandbox start in milliseconds",
-  "billing": {
-    "checked_at": "2026-12-12",
+  "pricing": {
     "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-12",
     "sources": [
       "https://vercel.com/docs/sandbox/pricing",
       "https://vercel.com/docs/plans/pro-plan"
     ],
-    "note": "One Pro seat in iad1 with its full monthly credit. Vercel provides 2 GB per vCPU. Treat GB as decimal and select the smallest permitted CPU count that fits the memory request. CPU is billed only while active, memory for at least one minute.",
-    "base": {
-      "monthly": 20,
-      "included": 20,
-      "cpu_hour": 0.128,
-      "active": true,
-      "gb_hour": 0.0212,
-      "gb_per_cpu": 2,
-      "cpu_options": [
-        1,
-        2,
-        4,
-        6,
-        8
-      ],
-      "memory_minimum_seconds": 60,
-      "per_run": 6e-07
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 20,
+        "plan": "Pro (iad1)",
+        "calculation": "4.166667 active vCPU-h × $0.128 + 66.666667 GB-h RAM × $0.0212 + 1,000 starts × $0.0000006. 4 decimal GB provisioned, one-minute memory minimum. $20 Pro includes $20 usage."
+      },
+      "short-agents": {
+        "monthly_usd": 49.6,
+        "plan": "Pro (iad1)",
+        "calculation": "166.666667 active vCPU-h × $0.128 + 1,333.333333 GB-h RAM × $0.0212 + 1,000 starts × $0.0000006. 8 decimal GB provisioned, one-minute memory minimum. $20 Pro includes $20 usage."
+      },
+      "long-agents": {
+        "monthly_usd": 152.96,
+        "plan": "Pro (iad1)",
+        "calculation": "400 active vCPU-h × $0.128 + 4,800 GB-h RAM × $0.0212 + 100 starts × $0.0000006. 12 decimal GB provisioned, one-minute memory minimum. $20 Pro includes $20 usage."
+      },
+      "rl": {
+        "monthly_usd": 2552.01,
+        "plan": "Pro (iad1)",
+        "calculation": "10,000 active vCPU-h × $0.128 + 60,000 GB-h RAM × $0.0212 + 10,000 starts × $0.0000006. 12 decimal GB provisioned, one-minute memory minimum. $20 Pro includes $20 usage."
+      }
     }
   },
   "evidence": {
