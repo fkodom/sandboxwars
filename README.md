@@ -1,6 +1,6 @@
-# Sandbox Wars
+[![Sandbox Wars — Modal and Vercel face off outside VRAM Exchange with Jev refereeing](.github/cover.jpg)](https://sandboxwars.dev/arena)
 
-A deeply unserious way to pick a sandbox provider. Choose two vendors, tell them what you need, and watch them fight over it in a ramen shop. Jev referees in a pink fur coat.
+A deeply unserious way to pick a sandbox provider. Choose two vendors, tell them what you need, and watch them fight over it outside a GPU shop. Jev referees in a pink fur coat.
 
 [**Play Sandbox Wars ↗**](https://sandboxwars.dev/arena)
 
