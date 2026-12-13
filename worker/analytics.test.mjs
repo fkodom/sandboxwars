@@ -102,7 +102,6 @@ test('only allowlisted labels escape; request bodies, keys, IPs and URLs are nev
   for (const [path, route] of [
     ['/api/health', 'health'],
     ['/api/catalog', 'catalog'],
-    ['/api/interpret', 'interpret'],
     ['/api/fights', 'fights'],
     ['/api/admin/secret-id', 'admin'],
     ['/api/catalog/secret-id', 'unknown'],

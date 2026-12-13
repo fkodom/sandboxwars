@@ -20,7 +20,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Open `/arena` and choose Cost alone for a keyless local match. Free-text interpretation is off by default. Matchups requiring Jev need a server-side key. Vite runs both the frontend and Worker locally using Cloudflare's runtime.
+Open `/arena` and choose Cost alone for a keyless local match. Matchups requiring Jev need a server-side key. Vite runs both the frontend and Worker locally using Cloudflare's runtime.
 `GET /api/health` returns service health; unknown API routes return JSON 404s.
 Frontend navigation supports SPA fallback, including future shareable URLs.
 

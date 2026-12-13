@@ -7,15 +7,7 @@ export type AnalyticsBindings = {
 };
 export type AnalyticsVariables = { analyticsCacheHit?: boolean };
 
-const routes = [
-  'health',
-  'catalog',
-  'interpret',
-  'evaluations',
-  'fights',
-  'admin',
-  'unknown',
-] as const;
+const routes = ['health', 'catalog', 'evaluations', 'fights', 'admin', 'unknown'] as const;
 const methods = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'OTHER'] as const;
 const eventSchema = z.strictObject({
   route: z.enum(routes),
@@ -26,7 +18,7 @@ const eventSchema = z.strictObject({
 });
 
 function routeLabel(path: string): (typeof routes)[number] {
-  for (const route of ['health', 'catalog', 'interpret', 'evaluations', 'fights'] as const)
+  for (const route of ['health', 'catalog', 'evaluations', 'fights'] as const)
     if (path === `/api/${route}`) return route;
   if (path === '/api/admin' || path.startsWith('/api/admin/')) return 'admin';
   return 'unknown';

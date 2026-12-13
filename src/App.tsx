@@ -4,22 +4,9 @@ import Sprite from './Sprite';
 import { roster } from './fighters';
 import type { FighterPose, JevPose } from './fighters';
 import { arenas } from './arena-backgrounds';
-import {
-  ApiError,
-  FALLBACK_CATALOG,
-  getCatalog,
-  getFight,
-  interpretText,
-  submitFight,
-} from './arena/api';
-import type {
-  Catalog,
-  FightInput,
-  FightResult,
-  Interpretation,
-  Selection,
-  TapeEntry,
-} from './arena/api';
+import { ApiError, FALLBACK_CATALOG, getCatalog, getFight, submitFight } from './arena/api';
+import type { Catalog, FightInput, FightResult, Selection, TapeEntry } from './arena/api';
+import { quickPicks } from './arena/quickPicks';
 import RulesControls from './arena/RulesControls';
 import Combat, { enableAudio, loadCombat, combatPair } from './arena/Combat';
 import { cinematicWinner, featuredWinner } from './arena/choreography';
@@ -41,48 +28,6 @@ const initial: Selection = {
   priorities: ['cost-efficiency'],
   hardRequirements: [],
 };
-const quickPicks: { label: string; selection: Selection }[] = [
-  {
-    label: 'Shared agent workspace',
-    selection: {
-      workload: 'long-agents',
-      priorities: ['cost-efficiency', 'workspace-recovery'],
-      hardRequirements: ['shared_filesystem'],
-    },
-  },
-  {
-    label: 'Low-cost coding agent with memory snapshots or live resume',
-    selection: {
-      workload: 'long-agents',
-      priorities: ['cost-efficiency'],
-      hardRequirements: ['memory_snapshot_or_live_resume'],
-    },
-  },
-  {
-    label: 'Cost-efficient RL with workspace recovery',
-    selection: {
-      workload: 'rl',
-      priorities: ['cost-efficiency', 'workspace-recovery'],
-      hardRequirements: [],
-    },
-  },
-  {
-    label: 'Cost-efficient long-running agent with a public HTTPS preview',
-    selection: {
-      workload: 'long-agents',
-      priorities: ['cost-efficiency'],
-      hardRequirements: ['exposed_https_service'],
-    },
-  },
-  {
-    label: 'Fast one-shot scripts in custom container images',
-    selection: {
-      workload: 'one-shot',
-      priorities: ['claimed-speed'],
-      hardRequirements: ['custom_images'],
-    },
-  },
-];
 const tapeRows = [
   ['network_isolation', 'Block egress'],
   ['snapshots', 'Snapshots'],
@@ -131,11 +76,6 @@ export default function App() {
   const [lockIn, setLockIn] = useState<{ slot: 0 | 1; id: string; sequence: number } | null>(null);
   const lockSequence = useRef(0);
   const [arena, setArena] = useState(() => randomArena());
-  const [text, setText] = useState('');
-  const [presetApplied, setPresetApplied] = useState(false);
-  const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
-  const [reading, setReading] = useState(false);
-  const [interpretError, setInterpretError] = useState('');
   const [result, setResult] = useState<FightResult | null>(null);
   // `champ` is who held the belt when this bout started (null before the first win).
   const [fought, setFought] = useState<{
@@ -162,7 +102,6 @@ export default function App() {
   );
   const activeFight = useRef<{ input: FightInput; key: string } | null>(null);
   const fightRequest = useRef<AbortController | null>(null);
-  const interpretRequest = useRef<AbortController | null>(null);
   const inFlight = useRef(false);
   const settled = useRef<string | null>(null);
   const rulesDialog = useRef<HTMLDialogElement>(null);
@@ -345,38 +284,6 @@ export default function App() {
     setResult(null);
     if (location.search) history.replaceState(null, '', '/arena');
     setStep('rules');
-  }
-  function applyPreset(preset: Selection) {
-    interpretRequest.current?.abort();
-    setReading(false);
-    setInterpretation(null);
-    setInterpretError('');
-    interpretRequest.current = null;
-    setText('');
-    setSelection(copySelection(preset));
-    setPresetApplied(true);
-  }
-  async function readText() {
-    if (reading || !text.trim()) return;
-    interpretRequest.current?.abort();
-    const request = new AbortController();
-    interpretRequest.current = request;
-    setReading(true);
-    setInterpretError('');
-    setInterpretation(null);
-    try {
-      const response = await interpretText(text, request.signal);
-      if (!request.signal.aborted) setInterpretation(response);
-    } catch (failure) {
-      if (!request.signal.aborted)
-        setInterpretError(
-          failure instanceof Error
-            ? failure.message
-            : 'Jev could not read this. Use the selectors below.',
-        );
-    } finally {
-      if (!request.signal.aborted) setReading(false);
-    }
   }
   async function startFight(retry = false, fighters = pair, rules = selection) {
     setLockIn(null);
@@ -625,128 +532,26 @@ export default function App() {
               </p>
             </div>
             <div className="rules-layout">
-              <section className="hud trash-talk">
-                <label className="panel-heading" htmlFor="scenario">
-                  Trash talk <small>optional</small>
-                </label>
-                <p className="muted">Tell Jev what you need, then review the suggested rules.</p>
-                <textarea
-                  id="scenario"
-                  value={text}
-                  maxLength={2000}
-                  placeholder="I need a long-running coding agent with an HTTPS preview and locked-down outbound traffic…"
-                  onChange={(event) => {
-                    interpretRequest.current?.abort();
-                    setReading(false);
-                    setInterpretation(null);
-                    setText(event.target.value);
-                    setPresetApplied(false);
-                  }}
-                />
-                <button className="toggle" disabled={reading || !text.trim()} onClick={readText}>
-                  {reading ? 'Jev is translating…' : 'Translate to requirements'}
-                </button>
-                {interpretError && (
-                  <p className="inline-error" role="alert">
-                    {interpretError} The manual rules are still available.
-                  </p>
-                )}
-                {interpretation && (
-                  <div className="interpret-review">
-                    <h2>Suggested requirements</h2>
-                    <div className="rules-summary">
-                      {interpretation.chips.map((chip) => (
-                        <span key={`${chip.kind}-${chip.id}`} title={chip.label}>
-                          {chip.kind === 'workload'
-                            ? (modes[chip.id]?.[0] ?? chip.label)
-                            : chip.kind === 'priority'
-                              ? (priorities[chip.id] ?? chip.label)
-                              : (requirementNames[chip.id] ?? chip.label)}
-                        </span>
-                      ))}
-                    </div>
-                    {interpretation.status !== 'ready' && (
-                      <p>
-                        {[
-                          !interpretation.selection.workload && 'Choose a workload.',
-                          (interpretation.selection.priorities.length < 1 ||
-                            interpretation.selection.priorities.length > 2) &&
-                            'Choose 1–2 priorities.',
-                          (interpretation.unsupported ||
-                            interpretation.unresolved.some(
-                              (item) =>
-                                !['workload', 'priorities', 'priority-count'].includes(item),
-                            ) ||
-                            (interpretation.selection.workload &&
-                              interpretation.selection.priorities.length >= 1 &&
-                              interpretation.selection.priorities.length <= 2)) &&
-                            'Some requirements need clarification.',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                      </p>
-                    )}
-                    {(interpretation.clarification ||
-                      interpretation.unsupported ||
-                      interpretation.unresolved.length > 0) && (
-                      <details>
-                        <summary>Details</summary>
-                        <div className="interpret-details">
-                          {interpretation.clarification && <p>{interpretation.clarification}</p>}
-                          {interpretation.unsupported && (
-                            <>
-                              <p className="inline-error">{interpretation.unsupported.message}</p>
-                              <p>{interpretation.unsupported.originalText}</p>
-                            </>
-                          )}
-                          {interpretation.unresolved.length > 0 && (
-                            <ul>
-                              {interpretation.unresolved.map((item) => (
-                                <li key={item}>{item}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      </details>
-                    )}
-                    {interpretation.status === 'ready' && interpretation.selection.workload && (
-                      <button
-                        className="toggle on"
-                        onClick={() => {
-                          setSelection({
-                            ...interpretation.selection,
-                            workload: interpretation.selection.workload!,
-                          });
-                          setInterpretation(null);
-                        }}
-                      >
-                        Use these rules
-                      </button>
-                    )}
-                  </div>
-                )}
+              <section className="hud preset-panel" aria-labelledby="quick-picks">
+                <h2 className="panel-heading" id="quick-picks">
+                  Quick picks
+                </h2>
+                <p className="muted">Pick a setup, then tweak any rule.</p>
                 <div className="quick-picks">
-                  <p className="arena-eyebrow">Quick picks</p>
                   {quickPicks.map((preset) => (
                     <button
-                      className="toggle"
+                      className={selection === preset.selection ? 'toggle on' : 'toggle'}
                       key={preset.label}
-                      onClick={() => applyPreset(preset.selection)}
+                      aria-pressed={selection === preset.selection}
+                      onClick={() => setSelection(preset.selection)}
                     >
-                      {preset.label}
+                      <strong>{preset.label}</strong>
+                      <small>{preset.description}</small>
                     </button>
                   ))}
-                  {presetApplied && <p role="status">Preset applied. Pick your fighters.</p>}
                 </div>
               </section>
-              <RulesControls
-                catalog={catalog}
-                selection={selection}
-                onChange={(next) => {
-                  setPresetApplied(false);
-                  setSelection(next);
-                }}
-              />
+              <RulesControls catalog={catalog} selection={selection} onChange={setSelection} />
             </div>
             <div className="screen-action">
               <button

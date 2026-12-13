@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { apiAnalytics, type AnalyticsVariables } from './analytics';
 import { fight, fightRecord } from './fights';
 import { admin } from './admin';
-import { interpret } from './interpret';
 import { evaluate } from './evaluations';
 import { getCatalog } from './catalog';
 import { purgeStaleRows } from './maintenance';
@@ -22,7 +21,6 @@ app.all('/api/health', (context) => {
     ? context.body(null, 200)
     : context.json({ status: 'ok', service: 'sandboxwars' });
 });
-app.all('/api/interpret', (context) => interpret(context.req.raw, context.env));
 app.all('/api/catalog', (context) => {
   if (String(context.env.API_ENABLED) !== 'true') return context.json({ error: 'Not found' }, 404);
   if (!['GET', 'HEAD'].includes(context.req.method))

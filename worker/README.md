@@ -2,10 +2,10 @@
 
 Hono handles the Worker API. Drizzle ORM and Kit are pinned by the lockfile to
 `1.0.0-rc.6`, using the D1 adapter. Zod validates visitor inputs, Jev responses,
-cached records and structured result/catalog/interpretation outputs.
+cached records and structured result/catalog outputs.
 
 The default configuration uses local D1 and enables deterministic comparisons.
-Text interpretation, administration and analytics are disabled. Jev calls require
+Administration and analytics are disabled. Jev calls require
 a server-side secret. Only enable those paths in a trusted environment.
 The checked-in D1 identifier is a placeholder.
 
@@ -15,7 +15,6 @@ The checked-in D1 identifier is a placeholder.
 | -------------------------- | -------------------------------------------------------------------------------------- |
 | `GET /api/health`          | Health check; also supports HEAD                                                       |
 | `GET /api/catalog`         | Allowed fighters, workloads, priorities and requirements; API flag required            |
-| `POST /api/interpret`      | Interpret `{ "text": "..." }` into editable selections; interpretation flag required   |
 | `POST /api/evaluations`    | Check requirements locally or reuse or store a Jev pick. Requires API flag             |
 | `GET /api/fights/:id`      | A recorded fight's stored result and normalized input, for shared links                |
 | `GET /api/fights/:id/case` | Full comparison before local rules and prompt filtering; 410 once the research changes |
@@ -36,10 +35,9 @@ Example evaluation body:
 Use catalog IDs. Select one workload, one or two equally important priorities,
 and zero or more requirements. Numeric durations, region constraints, unequal
 priority weights and arbitrary custom requirements are not supported by this
-contract. Interpretation surfaces unsupported conditions instead of dropping
-them. Confirm/edit interpreted selections before posting an evaluation.
+contract. Quick picks populate these selectors locally and can be edited before a fight.
 
-Requests are limited to 8 KiB; interpretation text is at most 2,000 characters.
+Requests are limited to 8 KiB.
 Unknown keys, selectors, duplicate requirements/priorities, and self-matchups are
 rejected before inference. Jev responses are bounded to 64 KiB with an 8-second
 timeout and no automatic retry.
@@ -71,10 +69,10 @@ cache epoch for a manual reset. A daily Cron Trigger (04:00 UTC,
 dataset, prompt, model or epoch) and past days' allowance rows, in batches. Fight
 records are kept: shared links read them, and case files never read the cache.
 
-Interpretation and uncached evaluation calls share the native 10-per-60-second
-IP rate limit, using the edge-supplied `CF-Connecting-IP`. Cache hits need no
-inference quota or Jev secret. A parse followed by an uncached fight uses two
-allowances. The native limit is approximate and location-scoped, so each admitted
+Uncached evaluations requiring Jev use the native 10-per-60-second IP rate
+limit via the edge-supplied `CF-Connecting-IP`. Quick picks, deterministic
+results and cache hits need no inference quota or Jev secret.
+The native limit is approximate and location-scoped, so each admitted
 paid call also spends one of `JEV_DAILY_LIMIT` (100) daily allowances per visitor,
 counted exactly in D1's `jev_usage` table under a day-salted SHA-256 of the IP (raw
 IPs are never stored). Past the limit, both routes return 429 with `Retry-After`
@@ -158,8 +156,7 @@ reusing a key for different selections returns 409. `/api/evaluations` remains
 an uncounted evaluation endpoint for previews and diagnostics.
 
 Fight history stores the normalized selectors, provider identities, outcome and
-validated result snapshot, with evidence/version metadata. It does not store IPs
-or the visitor's original text. Cache invalidation or eviction does not rewrite
+validated result snapshot, with evidence/version metadata. It does not store IPs. Cache invalidation or eviction does not rewrite
 past fights. Ties and inconclusive outcomes do not add losses. Results depend on
 visitor-selected workloads and requirements; these records measure played
 matchups, not a universal provider ranking or unique human votes.

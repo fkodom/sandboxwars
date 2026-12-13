@@ -1,15 +1,10 @@
 import { z } from 'zod';
 import {
-  AnswerSchema,
   FightResponseSchema,
   PacketSchema,
   FightInputSchema,
-  SelectionSchema,
   distinct,
   fighterId,
-  workload,
-  priority,
-  requirement,
   WORKLOADS,
   PRIORITIES,
   HARD_REQUIREMENTS,
@@ -98,38 +93,6 @@ export const FALLBACK_CATALOG: Catalog = {
 };
 export const FightResultSchema = FightResponseSchema.strict();
 export type FightResult = z.infer<typeof FightResultSchema>;
-export const InterpretationSchema = z
-  .strictObject({
-    version: z.literal('interpretation-v1'),
-    status: z.enum(['ready', 'needs-clarification', 'unsupported']),
-    confirmationRequired: z.literal(true),
-    selection: z.strictObject({
-      workload: workload.nullable(),
-      priorities: z.array(priority).max(5).refine(distinct),
-      hardRequirements: z.array(requirement).max(requirement.options.length).refine(distinct),
-    }),
-    chips: z.array(
-      z.strictObject({
-        kind: z.enum(['workload', 'priority', 'hard-requirement']),
-        id: z.string(),
-        label: z.string(),
-        editable: z.literal(true),
-      }),
-    ),
-    unresolved: z.array(z.string()),
-    clarification: z.string().nullable(),
-    unsupported: z.strictObject({ originalText: z.string(), message: z.string() }).nullable(),
-    judgments: z.record(z.string(), AnswerSchema),
-  })
-  .refine(
-    (value) =>
-      value.status !== 'ready' ||
-      (SelectionSchema.safeParse(value.selection).success &&
-        value.unresolved.length === 0 &&
-        value.unsupported === null),
-    'Ready interpretations must contain a complete, resolved selection',
-  );
-export type Interpretation = z.infer<typeof InterpretationSchema>;
 export type ApiErrorReason =
   | 'invalid-input'
   | 'unavailable'
@@ -237,15 +200,6 @@ async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit)
 }
 export function getCatalog(signal?: AbortSignal): Promise<Catalog> {
   return request('/api/catalog', CatalogSchema, { signal });
-}
-export function interpretText(text: string, signal?: AbortSignal): Promise<Interpretation> {
-  const input = validate(z.strictObject({ text: z.string().trim().min(1).max(2000) }), { text });
-  return request('/api/interpret', InterpretationSchema, {
-    method: 'POST',
-    signal,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
 }
 export async function submitFight(
   input: FightInput,

@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { fights } from './db/schema';
 import { evaluate } from './evaluations';
-import { BodyLimitError, readBounded, visitorIP } from './interpret';
+import { BodyLimitError, readBounded, visitorIP } from './http';
 import { buildJudgeRequest, canonical, DATASET_HASH, normalizeSelection } from './judge';
 import type { NormalizedSelection } from './judge';
 

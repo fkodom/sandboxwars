@@ -179,35 +179,12 @@ test('abort is preserved and network failures receive safe errors', async () => 
     (e) => e.reason === 'network' && !e.message.includes('sensitive'),
   );
 });
-test('interpret validates text and retains unsupported suggestions for review', async () => {
-  let called = 0;
-  globalThis.fetch = async (path, init) => {
-    called++;
-    assert.equal(path, '/api/interpret');
-    assert.equal(JSON.parse(init.body).text, 'GPU training');
-    return Response.json({
-      version: 'interpretation-v1',
-      status: 'unsupported',
-      confirmationRequired: true,
-      selection: { workload: null, priorities: [], hardRequirements: ['gpu'] },
-      chips: [{ kind: 'hard-requirement', id: 'gpu', label: 'GPU availability', editable: true }],
-      unresolved: ['workload'],
-      clarification: 'Review selectors',
-      unsupported: { originalText: 'GPU training', message: 'Unsupported request' },
-      judgments: {},
-    });
-  };
-  await assert.rejects(
-    async () => api.interpretText(' '.repeat(5)),
-    (e) => e.reason === 'invalid-input',
-  );
-  await assert.rejects(
-    async () => api.interpretText('x'.repeat(2001)),
-    (e) => e.reason === 'invalid-input',
-  );
-  assert.equal(called, 0);
-  assert.equal((await api.interpretText(' GPU training ')).status, 'unsupported');
-  assert.equal(called, 1);
+test('quick picks are distinct, valid and cover every workload', async () => {
+  const { quickPicks } = await bundle('src/arena/quickPicks.ts', 'quick-picks');
+  const selections = quickPicks.map(({ selection }) => api.SelectionSchema.parse(selection));
+  assert.equal(selections.length, 12);
+  assert.equal(new Set(selections.map((s) => JSON.stringify(s))).size, selections.length);
+  assert.deepEqual(new Set(selections.map((s) => s.workload)), new Set(Object.keys(api.WORKLOADS)));
 });
 
 test('real matrix packets and verdicts satisfy the browser contract', async () => {
@@ -224,65 +201,6 @@ test('real matrix packets and verdicts satisfy the browser contract', async () =
     api.CaseFileSchema.parse({ fightId: key, datasetHash: worker.DATASET_HASH, ...req.state });
   }
 });
-test('ready interpretations require valid resolved selections', async () => {
-  const interpretation = await bundle('worker/interpret.ts', 'interpret');
-  const questions = interpretation.buildQuestions();
-  const answers = Object.fromEntries(
-    Object.entries(questions).map(([id, question]) => {
-      const choice =
-        id === 'workload'
-          ? 'rl'
-          : id === 'coverage'
-            ? 'supported'
-            : id === 'priority:cost-efficiency'
-              ? 'yes'
-              : 'no';
-      return [
-        id,
-        {
-          type: 'choice',
-          choice,
-          confidence: 1,
-          probabilities: Object.fromEntries(
-            Object.keys(question.criteria).map((option) => [option, option === choice ? 1 : 0]),
-          ),
-        },
-      ];
-    }),
-  );
-  const ready = interpretation.composeInterpretation('CPU rollouts with cost efficiency', answers);
-  assert.equal(ready.status, 'ready');
-  assert.deepEqual(api.InterpretationSchema.parse(ready), ready);
-  for (const mutate of [
-    (value) => {
-      value.selection.priorities = [];
-    },
-    (value) => {
-      value.selection.priorities = ['cost-efficiency', 'claimed-speed', 'workspace-recovery'];
-    },
-    (value) => {
-      value.selection.workload = null;
-    },
-    (value) => {
-      value.unresolved = ['workload'];
-    },
-    (value) => {
-      value.unsupported = { originalText: 'request', message: 'Unsupported' };
-    },
-  ]) {
-    const malformed = structuredClone(ready);
-    mutate(malformed);
-    globalThis.fetch = async () => Response.json(malformed);
-    await assert.rejects(
-      api.interpretText('request'),
-      (error) => error.reason === 'invalid-response',
-    );
-    // Suggestions remain reviewable when the worker explicitly requests clarification.
-    malformed.status = 'needs-clarification';
-    assert.equal(api.InterpretationSchema.safeParse(malformed).success, true);
-  }
-});
-
 test('fight requirements must exactly match both requested provider sides', async () => {
   const request = { ...input, selection: { ...input.selection, hardRequirements: ['gpu'] } };
   const valid = result();

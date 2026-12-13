@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { evaluations as rows } from './db/schema';
-import { BodyLimitError, readBounded, visitorIP } from './interpret';
+import { BodyLimitError, readBounded, visitorIP } from './http';
 import { spendDailyAllowance } from './usage';
 import {
   normalizeSelection,

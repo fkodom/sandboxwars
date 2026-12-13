@@ -7,7 +7,6 @@
   "workers_dev": false,
   "preview_urls": false,
   "vars": {
-    "INTERPRET_ENABLED": "false",
     "API_ENABLED": "true",
     "ADMIN_ENABLED": "false",
     "ANALYTICS_ENABLED": "false",

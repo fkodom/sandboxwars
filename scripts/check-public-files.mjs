@@ -19,8 +19,7 @@ if (
   config.route ||
   config.name !== 'sandboxwars-local' ||
   config.d1_databases.some((d) => d.database_id !== '00000000-0000-0000-0000-000000000000') ||
-  config.vars.ADMIN_ENABLED !== 'false' ||
-  config.vars.INTERPRET_ENABLED !== 'false'
+  config.vars.ADMIN_ENABLED !== 'false'
 ) {
   throw Error('Keep production bindings and routes in the ignored release config.');
 }
