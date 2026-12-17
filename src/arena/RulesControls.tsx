@@ -1,3 +1,4 @@
+import { ratingRules } from '../../data/ratings';
 import { assumptions } from '../../data/cost';
 import type { Catalog, Selection } from './api';
 import { groups, modes, priorities, requirementNames } from './labels';
@@ -18,6 +19,32 @@ export default function RulesControls({
   onChange: (next: Selection) => void;
   added?: readonly string[];
 }) {
+  function ratingFilter(prefix: 'vibes_' | 'talk_', label: string) {
+    const options = (Object.keys(ratingRules) as (keyof typeof ratingRules)[]).filter((id) =>
+      id.startsWith(prefix),
+    );
+    const value = selection.hardRequirements.find((id) => id.startsWith(prefix)) ?? '';
+    return (
+      <label>
+        {label}
+        <select
+          value={value}
+          onChange={(event) => {
+            const match = options.find((id) => id === event.target.value);
+            const rest = selection.hardRequirements.filter((id) => !id.startsWith(prefix));
+            onChange({ ...selection, hardRequirements: match ? [...rest, match] : rest });
+          }}
+        >
+          <option value="">Any</option>
+          {options.map((id) => (
+            <option key={id} value={id}>
+              {ratingRules[id]}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   const togglePriority = (id: Priority) =>
     onChange({
       ...selection,
@@ -60,7 +87,7 @@ export default function RulesControls({
           What are we fighting over?{' '}
           <small>{selection.priorities.length} of 2 · equal weight</small>
         </h2>
-        <div className="toggle-list">
+        <div className="toggle-list priority-options">
           {Object.entries(catalog.priorities).map(([id, label]) => {
             const on = selection.priorities.includes(id as Priority);
             return (
@@ -81,7 +108,7 @@ export default function RulesControls({
           {selection.priorities.includes('cost-efficiency') && (
             <>Monthly estimate · {assumptions(selection.workload)}. Within 5% counts as a tie. </>
           )}
-          *Speed uses vendor claims.
+          *Speed uses vendor claims. S is best. Less shit-talk wins (0 beats 2).
           {selection.priorities.length === 2 && ' Two is the max: tap one off to swap.'}
         </p>
       </section>
@@ -113,10 +140,18 @@ export default function RulesControls({
             </div>
           </div>
         ))}
+        <div className="requirement-group">
+          <p className="arena-eyebrow">House ratings</p>
+          <div className="rating-filters">
+            {ratingFilter('vibes_', 'Vibes')}
+            {ratingFilter('talk_', 'Shit-talk')}
+          </div>
+        </div>
         <p className="muted fine">
-          Free tier requires ongoing free usage. Trials and one-time credits don’t count. File
-          snapshots restore files. Memory snapshots restore running processes. Public HTTPS means
-          exposing a service inside the sandbox.
+          House ratings are our opinions. These must-haves require an exact match. Free tier
+          requires ongoing free usage. Trials and one-time credits don’t count. File snapshots
+          restore files. Memory snapshots restore running processes. Public HTTPS means exposing a
+          service inside the sandbox.
         </p>
       </section>
     </div>

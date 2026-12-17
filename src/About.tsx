@@ -33,6 +33,11 @@ export default function About() {
           or your favorite sandbox is missing, let me know.
         </p>
         <p>
+          Vibes and shit-talk are our deeply scientific opinions. Pick them as priorities and
+          higher vibes or less shit-talk wins. As house rules, they require an exact match.
+          Jev’s one-liners are just for show.
+        </p>
+        <p>
           The fighter profiles, the research behind them and the tools for adding a new provider
           live in the public{' '}
           <a href={PUBLIC_REPO} target="_blank" rel="noreferrer">

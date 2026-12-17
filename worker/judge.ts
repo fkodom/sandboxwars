@@ -10,6 +10,7 @@ import {
 } from '../data/contract';
 import type { FightInput, PacketSchema } from '../data/contract';
 import type { Profile } from '../data/schema';
+import { ratings, tiers, ratingField, isRatingRule } from '../data/ratings';
 import { estimate, assumptions } from '../data/cost';
 import { PROVIDERS, DATASET_HASH } from './catalog';
 export { MODEL, PROMPT_VERSION, DATASET_HASH };
@@ -33,7 +34,13 @@ function packet(p: Profile, selection: FightInput['selection'], date: string): P
   const add = (...keys: (keyof Profile['features'])[]) => {
     for (const key of keys) facts[key] = p.features[key];
   };
-  add(...hardRequirements.map(featureKey));
+  const rating = ratings[p.id as keyof typeof ratings];
+  for (const rule of hardRequirements) {
+    if (isRatingRule(rule)) {
+      const key = ratingField(rule);
+      facts[key] = rating[key];
+    } else add(rule === 'memory_snapshot_or_live_resume' ? 'memory_snapshots' : rule);
+  }
   if (workload === 'long-agents') {
     add('pause_resume', 'persistent_filesystem');
     facts.max_session_hours = cost?.duration ?? p.limits.max_session_hours;
@@ -42,6 +49,10 @@ function packet(p: Profile, selection: FightInput['selection'], date: string): P
     facts.max_concurrency = cost?.concurrency ?? p.limits.max_concurrency;
   for (const priority of priorities) {
     switch (priority) {
+      case 'vibes_tier':
+      case 'shit_talk_penalty':
+        facts[priority] = rating[priority];
+        break;
       case 'cost-efficiency':
         Object.assign(facts, cost!.facts, { benchmark: assumptions(workload) });
         break;
@@ -163,7 +174,9 @@ export function reverseJudgeRequest(request: JudgeRequest): JudgeRequest {
 function checks(packet: Packet, rules: Rule[]) {
   return Object.fromEntries(
     rules.map((rule) => {
-      const value = packet.facts[featureKey(rule)];
+      const value = isRatingRule(rule)
+        ? String(packet.facts[ratingField(rule)]) === rule.split('_')[1]
+        : packet.facts[featureKey(rule)];
       return [rule, { choice: value === true ? 'fits' : 'fails' }];
     }),
   );
@@ -192,10 +205,18 @@ function receipt(p: Packet) {
     name: p.name,
     plan: p.plan,
     cost,
+    vibes_tier: f.vibes_tier,
+    shit_talk_penalty: f.shit_talk_penalty,
     receipt: [
       p.facts.startup_claim && 'Startup · ' + p.facts.startup_claim,
       ...Object.entries(p.facts)
-        .filter(([key]) => !costKeys.has(key) && key !== 'startup_claim')
+        .filter(
+          ([key]) =>
+            !costKeys.has(key) &&
+            key !== 'startup_claim' &&
+            key !== 'vibes_tier' &&
+            key !== 'shit_talk_penalty',
+        )
         .map(
           ([key, value]) =>
             key.replaceAll('_', ' ') +
@@ -222,6 +243,8 @@ function costDirection(a: Packet, b: Packet) {
   return Math.abs(x - y) * 100 <= 5 * Math.min(x, y) ? 0 : Math.sign(y - x);
 }
 const dimensions = {
+  vibes_tier: ['vibes_tier'],
+  shit_talk_penalty: ['shit_talk_penalty'],
   'workspace-recovery': ['filesystem_snapshots', 'persistent_filesystem', 'pause_resume'],
   'custom-environments': ['custom_images'],
   'outbound-network-control': ['network_isolation', 'egress_allowlist'],
@@ -239,13 +262,26 @@ function localDecision(a: boolean, b: boolean, request: JudgeRequest) {
   const cost = priorities.includes('cost-efficiency');
   if (cost && (A.facts.cost_unavailable || B.facts.cost_unavailable))
     return { winner: 'insufficient', reason: 'unpriced' };
-  if (cost || priorities.length > 1) {
+  if (
+    cost ||
+    priorities.length > 1 ||
+    priorities.includes('vibes_tier') ||
+    priorities.includes('shit_talk_penalty')
+  ) {
     const leads = new Set<number>();
     for (const key of priorities.flatMap((k) => dimensions[k])) {
       const x = A.facts[key],
         y = B.facts[key];
       if (x === y) continue;
-      if (key === 'estimated_monthly_usd') {
+      if (key === 'vibes_tier') {
+        leads.add(
+          Math.sign(
+            tiers.indexOf(y as (typeof tiers)[number]) - tiers.indexOf(x as (typeof tiers)[number]),
+          ),
+        );
+      } else if (key === 'shit_talk_penalty') {
+        leads.add(Math.sign(Number(y) - Number(x)));
+      } else if (key === 'estimated_monthly_usd') {
         const lead = costDirection(A, B);
         if (lead) leads.add(lead);
       } else if (typeof x === 'boolean' && typeof y === 'boolean') leads.add(x ? 1 : -1);
@@ -255,7 +291,7 @@ function localDecision(a: boolean, b: boolean, request: JudgeRequest) {
     if (leads.size === 1)
       return {
         winner: leads.has(1) ? 'A' : 'B',
-        reason: priorities.length === 1 ? 'cost' : 'dominance',
+        reason: priorities.length > 1 ? 'dominance' : cost ? 'cost' : priorities[0],
       };
     return null;
   }

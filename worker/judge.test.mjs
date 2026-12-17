@@ -219,6 +219,40 @@ test('all pairs and all workload costs settle locally in either order', () => {
     roster.length * (roster.length - 1) * 2,
   );
 });
+test('house ratings are opt-in, ordered, and cheaper than a Jev call', () => {
+  assert.equal(make({}).state.providers.A.facts.vibes_tier, undefined);
+  assert.equal(make({}).state.providers.A.facts.shit_talk_penalty, undefined);
+  for (const [field, order] of [
+    ['vibes_tier', ['boat', 'modal', 'cloudflare', 'vercel', 'daytona', 'aws']],
+    ['shit_talk_penalty', ['exe', 'modal', 'boat']],
+  ]) {
+    for (let i = 1; i < order.length; i++) {
+      const request = pricing(order[i - 1], order[i], 'rl', [field]);
+      for (const q of [request, judge.reverseJudgeRequest(request)]) {
+        const result = judge.summarizeJudge(q);
+        assert.equal(result.winnerFighterId, order[i - 1]);
+        assert.equal(result.rawWinner, null);
+        assert.equal(result.providers.A[field], q.state.providers.A.facts[field]);
+      }
+    }
+  }
+  assert.equal(judge.summarizeJudge(pricing('exe', 'archil', 'rl', ['vibes_tier'])).winner, 'tie');
+  const both = ['vibes_tier', 'shit_talk_penalty'];
+  assert.equal(judge.summarizeJudge(pricing('exe', 'vercel', 'rl', both)).winnerFighterId, 'exe');
+  assert.equal(judge.summarizeJudge(make({ priorities: both })), null);
+  assert.equal(
+    judge.summarizeJudge(
+      make({ priorities: ['shit_talk_penalty'], hardRequirements: ['talk_2', 'vibes_S'] }),
+    ).winnerFighterId,
+    'boat',
+  );
+  assert.equal(judge.summarizeJudge(make({ hardRequirements: ['talk_0'] })).winner, 'neither');
+  for (const hardRequirements of [
+    ['talk_1', 'talk_2'],
+    ['vibes_S', 'vibes_F'],
+  ])
+    assert.throws(() => make({ hardRequirements }));
+});
 test('E2B one-shot regression with network and credentials', () => {
   const wins = [];
   for (const opponent of ['freestyle', 'boxd', 'cloudflare', 'daytona', 'gcp', 'modal', 'vercel']) {

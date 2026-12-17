@@ -247,3 +247,13 @@ test('case files map retired research', async () => {
   globalThis.fetch = async () => Response.json({ error: 'retired' }, { status: 410 });
   await assert.rejects(api.getCaseFile(key), (e) => e.reason === 'gone');
 });
+
+test('Jev rotates remarks by bout and preserves the line when a card is shared', async () => {
+  const { judgeLine } = await bundle('src/arena/banter.ts', 'banter');
+  const fight = { id: '01234567-1234-4234-9234-012345678900' };
+  const result = { fight, winnerFighterId: 'boat', winner: 'A' };
+  const line = judgeLine(result);
+  assert.equal(line, judgeLine(structuredClone(result)));
+  assert.notEqual(line, judgeLine({ ...result, fight: { id: fight.id.slice(0, -1) + '1' } }));
+  assert.notEqual(line, judgeLine({ fight, winner: 'tie' }));
+});

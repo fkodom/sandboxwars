@@ -1,5 +1,6 @@
-import { roster, HARD_REQUIREMENTS } from './schema';
-export { HARD_REQUIREMENTS };
+import { roster, HARD_REQUIREMENTS as technicalRules } from './schema';
+import { ratingRules, tiers } from './ratings';
+export const HARD_REQUIREMENTS = { ...technicalRules, ...ratingRules };
 import { z } from 'zod';
 
 export const WORKLOADS = {
@@ -14,6 +15,8 @@ export const PRIORITIES = {
   'workspace-recovery': 'Workspace recovery: recover files after replacement, not process memory',
   'custom-environments': 'Custom environments: runtime and dependency setup',
   'outbound-network-control': 'Outbound network control: documented policy mechanisms',
+  vibes_tier: 'House vibes tier, best to worst: S, A, B, C, D, F',
+  shit_talk_penalty: 'House shit-talk penalty, lower wins: 0 none, 1 reasonable, 2 annoying',
 } as const;
 export const MODEL = 'jev-1.13.0';
 export const PROMPT_VERSION = 'matrix-v6';
@@ -36,7 +39,15 @@ export const distinct = <T>(values: T[]) => new Set(values).size === values.leng
 export const SelectionSchema = z.strictObject({
   workload,
   priorities: z.array(priority).min(1).max(2).refine(distinct),
-  hardRequirements: z.array(requirement).max(requirement.options.length).refine(distinct),
+  hardRequirements: z
+    .array(requirement)
+    .max(requirement.options.length)
+    .refine(distinct)
+    .refine((rules) =>
+      ['vibes_', 'talk_'].every(
+        (prefix) => rules.filter((id) => id.startsWith(prefix)).length <= 1,
+      ),
+    ),
 });
 export type Selection = z.infer<typeof SelectionSchema>;
 export const FightInputSchema = z.strictObject({
@@ -70,6 +81,8 @@ const provider = z.strictObject({
       detail: z.string(),
     })
     .optional(),
+  vibes_tier: z.enum(tiers).optional(),
+  shit_talk_penalty: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
   receipt: z.string().optional(),
   caveats: z.array(z.string()).optional(),
   sources: z.array(z.url({ protocol: /^https$/ })).optional(),

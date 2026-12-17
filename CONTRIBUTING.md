@@ -23,3 +23,5 @@ Use Node 26 and run `npm ci`, `npm run db:migrate:local`, then `npm run dev`. Op
 Keep credentials, live configurations, databases, private logs and real evaluation responses out of commits and issues. The checks use local data and mocked model calls. Never run an unreviewed branch with production credentials. Report sensitive issues privately to the maintainer.
 
 Your contributions are under the [MIT license](LICENSE). Only submit material you have the right to share. Bundled fonts retain their license notices. Provider trademarks belong to their respective owners.
+
+Vibes and shit-talk are house opinions. Maintainers assign them in [data/ratings.ts](data/ratings.ts) when activating a fighter. Leave them out of provider JSON and evidence.

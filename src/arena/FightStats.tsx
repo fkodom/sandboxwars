@@ -164,7 +164,9 @@ export default function FightStats({
 
       <section className="fn-case" aria-labelledby="case-title">
         <h3 id="case-title">The case file</h3>
-        <p className="muted">Provider facts for this matchup.</p>
+        <p className="muted">
+          Comparison details for this matchup. Vibes and shit-talk are house opinions.
+        </p>
         <div className="fn-case-paper">
           <div>
             <p className="fn-case-label">The question</p>
@@ -183,7 +185,9 @@ export default function FightStats({
             <ul>
               <li>Features cover the product across plans.</li>
               <li>Prices and limits use the named plan. Some features cost extra.</li>
-              <li>Cost includes recurring plan allowances. Free tier filters providers separately.</li>
+              <li>
+                Cost includes recurring plan allowances. Free tier filters providers separately.
+              </li>
             </ul>
           </div>
         </div>

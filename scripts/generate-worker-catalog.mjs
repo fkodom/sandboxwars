@@ -3,6 +3,7 @@ import { validate, costs, date, workloads } from '../data/check.mjs';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { roster, Profile } from '../data/schema.ts';
+import { ratings } from '../data/ratings.ts';
 import { assumptions } from '../data/cost.ts';
 import benchmarks from '../data/benchmarks.json' with { type: 'json' };
 
@@ -14,7 +15,9 @@ for (const entry of await readdir(candidates, { withFileTypes: true })) {
     throw Error('Expected a new candidate JSON filename, got ' + entry.name);
   await validate(new URL(entry.name, candidates), id);
 }
-const hash = createHash('sha256').update(JSON.stringify(benchmarks));
+const hash = createHash('sha256')
+  .update(JSON.stringify(benchmarks))
+  .update(JSON.stringify(ratings));
 const imports = [];
 const matrix = [];
 const files = await readdir(new URL('../data/matrix/', import.meta.url));

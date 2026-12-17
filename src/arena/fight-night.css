@@ -938,6 +938,12 @@ a.fn-ticker-button {
   color: #c2412d;
   font-size: 13px;
 }
+.fn-quip {
+  margin: 9px 0 0;
+  color: #225796;
+  font-size: 14px;
+  line-height: 1.3;
+}
 .fn-card-note {
   margin: 10px 0 0;
   font-size: 13px;

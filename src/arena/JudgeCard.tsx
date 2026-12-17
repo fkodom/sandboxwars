@@ -1,3 +1,5 @@
+import { judgeLine } from './banter';
+import { talk } from '../../data/ratings';
 import { roster } from '../fighters';
 import type { FightResult, Selection } from './api';
 import {
@@ -49,10 +51,21 @@ function Receipt({
           <p>{provider.cost.detail}</p>
         </>
       )}
+      {provider.vibes_tier !== undefined && <p>House vibes · {provider.vibes_tier} tier</p>}
+      {provider.shit_talk_penalty !== undefined && (
+        <p>
+          House shit-talk penalty · {provider.shit_talk_penalty} ({talk[provider.shit_talk_penalty]}
+          )
+        </p>
+      )}
       {provider.receipt ? (
         <p>{provider.receipt}</p>
       ) : (
-        !provider.cost && <p>Archived fight. The original profile has been retired.</p>
+        !provider.cost &&
+        provider.vibes_tier === undefined &&
+        provider.shit_talk_penalty === undefined && (
+          <p>Archived fight. The original profile has been retired.</p>
+        )
       )}
       <p className="fn-receipt-rule" aria-hidden="true" />
       {provider.caveats?.length ? (
@@ -168,6 +181,28 @@ export default function JudgeCard({
           <dt>Priorities</dt>
           <dd>{selection.priorities.map((id) => priorities[id]).join(' + ')}</dd>
         </div>
+        {(['vibes_tier', 'shit_talk_penalty'] as const).map(
+          (field) =>
+            result.providers.A[field] !== undefined && (
+              <div key={field}>
+                <dt>{field === 'vibes_tier' ? 'Vibes' : 'Shit-talk'}</dt>
+                <dd>
+                  {pair
+                    .map((id) => {
+                      const p = result.providers[sideFor(id)];
+                      return (
+                        name(id) +
+                        ' ' +
+                        (field === 'vibes_tier'
+                          ? p.vibes_tier
+                          : p.shit_talk_penalty + ' (' + talk[p.shit_talk_penalty!] + ')')
+                      );
+                    })
+                    .join(' · ')}
+                </dd>
+              </div>
+            ),
+        )}
         {result.providers.A.cost && (
           <div>
             <dt>Est. monthly</dt>
@@ -190,7 +225,7 @@ export default function JudgeCard({
       </dl>
       {selection.hardRequirements.length > 0 && (
         <table className="fn-card-rules">
-          <caption>Must-haves · ✓ documented, ✗ missing</caption>
+          <caption>Must-haves · ✓ meets rule, ✗ misses</caption>
           <thead>
             <tr>
               <th scope="col">House rule</th>
@@ -230,6 +265,7 @@ export default function JudgeCard({
             : decisionLabel(result)}
         </span>
       </div>
+      <p className="fn-quip">Jev says “{judgeLine(result)}”</p>
       {policyNote && <p className="fn-method">{policyNote}</p>}
       {shaky.length > 0 && (
         <p className="fn-asterisk">

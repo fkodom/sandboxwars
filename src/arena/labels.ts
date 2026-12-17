@@ -1,3 +1,4 @@
+import { ratingRules } from '../../data/ratings';
 import type { FightResult, Selection } from './api';
 
 // [name, short description, optional hover text]
@@ -13,6 +14,8 @@ export const modes: Record<string, [string, string, string?]> = {
 };
 export const priorities: Record<string, string> = {
   'cost-efficiency': 'Cost',
+  vibes_tier: 'Vibes',
+  shit_talk_penalty: 'Shit-talk penalty',
   'claimed-speed': 'Speed*',
   'workspace-recovery': 'Recovery',
   'custom-environments': 'Custom environments',
@@ -36,6 +39,7 @@ export const groups = [
   ],
 ] as const;
 export const requirementNames: Record<string, string> = {
+  ...ratingRules,
   hosted: 'Hosted',
   free_tier: 'Free tier',
   self_hosted: 'Self-hosted',
@@ -69,12 +73,16 @@ export function decisionLabel(result: FightResult) {
   if (result.decision?.review)
     return result.decision.reason === 'split' ? 'Split decision' : 'Confirmed by Jev';
   switch (result.decision?.reason) {
+    case 'vibes_tier':
+      return 'Higher vibes';
+    case 'shit_talk_penalty':
+      return 'Less shit-talk';
     case 'cost':
       return 'Lower cost';
     case 'cost-tie':
       return 'Within 5%';
     case 'dominance':
-      return 'House rules';
+      return 'Clear edge';
     case 'unpriced':
       return 'Price unknown';
     case 'equal':
@@ -95,12 +103,16 @@ export function decisionNote(result: FightResult) {
       ? 'Jev picked a different fighter when the order flipped. No winner.'
       : 'Jev picked the same fighter in both orders.';
   switch (decision?.reason) {
+    case 'vibes_tier':
+      return 'Higher house tier wins. S is best, F is worst.';
+    case 'shit_talk_penalty':
+      return 'Lower penalty wins. None beats reasonable, reasonable beats annoying.';
     case 'cost':
       return 'Lower estimated monthly bill.';
     case 'cost-tie':
       return 'Within 5% on cost. No other priority breaks the tie.';
     case 'dominance':
-      return `${name} leads with no tradeoff.`;
+      return 'Ahead on at least one priority and behind on none.';
     case 'unpriced':
       return 'No comparable price for this workload. See sources for details.';
     case 'equal':
@@ -117,7 +129,9 @@ export function decisionNote(result: FightResult) {
 }
 export const factLabel = (key: string) =>
   (
-    ({
+    {
+      vibes_tier: 'Vibes (house rating)',
+      shit_talk_penalty: 'Shit-talk (lower wins)',
       memory_snapshots: 'Memory snapshots or live resume',
       max_session_hours: 'Session limit (hours)',
       max_concurrency: 'Concurrent sessions',
@@ -127,7 +141,7 @@ export const factLabel = (key: string) =>
       startup_claim: 'Startup claim',
       pause_resume: 'Pause and resume',
       models: 'Billing models',
-    }) as Record<string, string>
+    } as Record<string, string>
   )[key] ??
   requirementNames[key] ??
   key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());

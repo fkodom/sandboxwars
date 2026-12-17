@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import Sprite from './Sprite';
+import { ratings } from '../data/ratings';
 import { roster } from './fighters';
 import type { FighterPose, JevPose } from './fighters';
 import { arenas } from './arena-backgrounds';
@@ -53,6 +54,10 @@ function tapeText(entry: TapeEntry | undefined) {
   if (entry.status === 'unsupported')
     return entry.value && entry.value !== 'None' ? `No · ${entry.value}` : 'No';
   return entry.value ?? 'Documented';
+}
+function ratingText(id: string) {
+  const info = ratings[id as keyof typeof ratings];
+  return info ? info.vibes_tier + '-tier vibes · Shit-talk ' + info.shit_talk_penalty + '/2' : '';
 }
 const shareUrlFor = (id: string) => `${location.origin}/arena?fight=${id}`;
 
@@ -643,6 +648,7 @@ export default function App() {
                           {roster[pair[corner]].name}
                         </strong>
                         <small>{provider(pair[corner])?.productScope}</small>
+                        <small>{ratingText(pair[corner])}</small>
                         <span className="fn-corner-hint">
                           {slot === corner ? `Picking ${who}` : `Change ${who}`}
                         </span>
@@ -741,9 +747,9 @@ export default function App() {
                           key={choice.fighterId}
                           className={`fn-slot ${corner === 0 ? 'champ' : corner === 1 ? 'challenger' : ''} ${lockIn?.id === choice.fighterId ? 'locked' : ''}`}
                           aria-pressed={corner >= 0}
-                          aria-label={`${name}, ${choice.productScope}${corner >= 0 ? `, ${role(corner as 0 | 1, selectChamp)}` : ''}`}
+                          aria-label={`${name}, ${ratingText(choice.fighterId)}, ${choice.productScope}${corner >= 0 ? `, ${role(corner as 0 | 1, selectChamp)}` : ''}`}
                           disabled={pair[1 - slot] === choice.fighterId}
-                          title={`${name} · ${choice.productScope}`}
+                          title={`${name} · ${choice.productScope} · ${ratingText(choice.fighterId)}`}
                           onClick={() => selectFighter(choice.fighterId)}
                         >
                           <Sprite id={choice.fighterId} portrait paused lazy />
