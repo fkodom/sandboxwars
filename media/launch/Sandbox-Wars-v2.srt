@@ -1,0 +1,63 @@
+1
+00:00:00,160 --> 00:00:01,140
+In a world
+
+2
+00:00:01,140 --> 00:00:03,030
+where every sandbox provider
+
+3
+00:00:03,030 --> 00:00:04,520
+claims to be the fastest…
+
+4
+00:00:04,650 --> 00:00:07,170
+and every benchmark proves it.
+
+5
+00:00:07,800 --> 00:00:09,530
+Fourteen providers.
+
+6
+00:00:10,220 --> 00:00:11,260
+One arena.
+
+7
+00:00:14,580 --> 00:00:16,970
+Okay, but why are you punching down?
+
+8
+00:00:17,150 --> 00:00:18,530
+Pick your workload.
+
+9
+00:00:18,530 --> 00:00:19,850
+Set your rules.
+
+10
+00:00:19,850 --> 00:00:21,820
+Choose your fighters!
+
+11
+00:00:41,000 --> 00:00:42,360
+Real’ish pricing.
+
+12
+00:00:42,360 --> 00:00:44,200
+Real’ish documentation.
+
+13
+00:00:44,200 --> 00:00:47,400
+One deeply unserious decision engine.
+
+14
+00:00:50,230 --> 00:00:52,140
+Sandbox Wars!
+
+15
+00:00:52,140 --> 00:00:54,320
+Settle it in the arena.
+
+16
+00:00:57,220 --> 00:00:59,400
+Your estimated monthly bill is ready.
