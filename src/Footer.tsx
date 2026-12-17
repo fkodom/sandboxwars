@@ -3,12 +3,7 @@ import './footer.css';
 
 export const links = [
   ['Blog', 'neonronin.sh', 'https://neonronin.sh'],
-  [
-    'Sandbar SDK',
-    'sandbarsdk.dev',
-    'https://sandbarsdk.dev',
-    'One TypeScript SDK to rule them all.',
-  ],
+  ['Beachside', 'beachside.run', 'https://beachside.run', 'One CLI. Every sandbox.'],
 ];
 export const social = [
   ['GitHub', '@pandemicsyn', 'https://github.com/pandemicsyn'],
