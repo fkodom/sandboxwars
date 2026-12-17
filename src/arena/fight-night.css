@@ -64,6 +64,19 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.fn-ticker .fn-volume {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  padding: 0;
+}
+.fn-volume + .fn-ticker-button {
+  margin-left: 0;
+}
+.fn-volume[aria-pressed='false'] {
+  color: var(--muted);
+  border-color: #3c4470;
+}
 a.fn-ticker-button {
   display: inline-flex;
   align-items: center;
@@ -175,7 +188,7 @@ a.fn-ticker-button {
   width: min(24vh, 210px);
 }
 
-/* Select: corners, tale of the tape, belt. */
+/* Select: corners and tale of the tape. */
 .fn-corner {
   position: absolute;
   top: 22px;
@@ -216,10 +229,6 @@ a.fn-ticker-button {
     0 0 14px #d7b17899,
     2px 2px #0b0d17;
   font-size-adjust: cap-height 0.72;
-}
-.fn-corner-tag img {
-  width: 84px;
-  image-rendering: pixelated;
 }
 .fn-corner-tag.challenger {
   color: var(--coral);
@@ -313,39 +322,6 @@ a.fn-ticker-button {
   text-align: center;
   font-size: 11px;
   color: #6d7091;
-}
-.fn-belt {
-  position: absolute;
-  z-index: 3;
-  width: 140px;
-  bottom: calc(var(--floor) + var(--fw) * 0.98);
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 14px #f0cf8cb3);
-  animation: fn-bob 1.6s ease-in-out infinite;
-}
-.fn-belt-0 {
-  left: calc(3% + var(--fw) / 2 - 70px);
-}
-.fn-belt-1 {
-  right: calc(3% + var(--fw) / 2 - 70px);
-}
-.beat-result .fn-belt-1 {
-  animation:
-    fn-belt-transfer 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) both,
-    fn-bob 1.6s 1.1s ease-in-out infinite;
-}
-@keyframes fn-bob {
-  50% {
-    transform: translateY(-6px);
-  }
-}
-@keyframes fn-belt-transfer {
-  from {
-    transform: translate(calc(-100vw + 6% + var(--fw)), -40px) rotate(-20deg);
-  }
-  60% {
-    transform: translate(0, -60px) rotate(10deg);
-  }
 }
 .fn-location {
   position: absolute;
@@ -1375,24 +1351,12 @@ a.fn-ticker-button {
   .fn-corner-tag {
     font-size: 11px;
   }
-  .fn-corner-tag img {
-    width: 52px;
-  }
   .fn-name {
     font-size: 26px;
   }
   .fn-corner small,
   .fn-corner-hint {
     display: none;
-  }
-  .fn-belt {
-    width: 76px;
-  }
-  .fn-belt-0 {
-    left: calc(2% + var(--fw) / 2 - 38px);
-  }
-  .fn-belt-1 {
-    right: calc(2% + var(--fw) / 2 - 38px);
   }
   .fn-hud {
     padding: 16px 12px 24px;
@@ -1472,9 +1436,6 @@ a.fn-ticker-button {
     bottom: calc(var(--floor) + var(--fw) * 1.05);
     font-size: 20px;
   }
-  .beat-result .fn-belt {
-    display: none;
-  }
   .fn-card {
     padding: 16px 16px 14px;
   }
@@ -1504,14 +1465,10 @@ a.fn-ticker-button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fn-belt,
   .fn-card,
   .fn-stamp {
     animation: none !important;
   }
-}
-.motion-disabled .fn-belt {
-  animation: none;
 }
 
 @media (max-width: 640px) {

@@ -6,7 +6,6 @@ import { duration } from './choreography';
 import Sprite from '../Sprite';
 import { roster } from '../fighters';
 import type { FighterPose, JevPose } from '../fighters';
-import belt from './assets/belt.png?url';
 
 export type Beat = 'combat' | 'select' | 'versus' | 'waiting' | 'result' | 'error';
 
@@ -18,7 +17,6 @@ export default function Stage({
   beat,
   poses,
   jevPose,
-  beltSide,
   labels,
   replay,
   knockedOut,
@@ -31,7 +29,6 @@ export default function Stage({
   beat: Beat;
   poses: [FighterPose, FighterPose];
   jevPose: JevPose;
-  beltSide: 0 | 1 | null;
   // Versus-splash corner labels: Champ / Challenger in a title fight, otherwise P1 / P2.
   labels: [string, string];
   replay: boolean;
@@ -91,13 +88,6 @@ export default function Stage({
           <Sprite id="jev" paused={paused} jevPose={jevPose} />
         </div>
       </div>
-      {beltSide !== null && (
-        <img
-          className={`fn-belt fn-belt-${beltSide}`}
-          src={belt}
-          alt={`${roster[pair[beltSide]].name} holds the belt`}
-        />
-      )}
       {beat === 'versus' && (
         <div className="fn-versus" aria-hidden="true">
           <div className="fn-versus-side fn-versus-0">

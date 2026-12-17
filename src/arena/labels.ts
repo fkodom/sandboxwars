@@ -16,7 +16,7 @@ export const priorities: Record<string, string> = {
   'cost-efficiency': 'Cost',
   vibes_tier: 'Vibes',
   shit_talk_penalty: 'Shit-talk penalty',
-  'claimed-speed': 'Speed*',
+  'claimed-speed': 'Speed',
   'workspace-recovery': 'Recovery',
   'custom-environments': 'Custom environments',
   'outbound-network-control': 'Outbound control',

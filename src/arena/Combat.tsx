@@ -1,3 +1,4 @@
+import { fightSound, silence } from './sound';
 import { cinematic, tieSheet } from './cinematics';
 import type { Actor } from './cinematics';
 import { propSheet } from './props';
@@ -522,37 +523,13 @@ function draw(
   }
 }
 
-let audio: AudioContext | undefined;
-export function enableAudio() {
-  if (!window.AudioContext) return false;
-  audio ??= new AudioContext();
-  void audio.resume();
-  return true;
-}
-function cue(ms: number) {
-  if (!audio) return;
-  const now = audio.currentTime;
-  const notes = ms === finishAt ? [130, 98, 65] : ms === 0 ? [392, 523] : [ms >= 3470 ? 340 : 170];
-  notes.forEach((freq, i) => {
-    const start = now + i * 0.105;
-    const osc = audio!.createOscillator(),
-      gain = audio!.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, start);
-    osc.frequency.exponentialRampToValueAtTime(ms === 0 ? freq : 44, start + 0.135);
-    gain.gain.setValueAtTime(0.055, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
-    osc.connect(gain).connect(audio!.destination);
-    osc.start(start);
-    osc.stop(start + 0.2);
-  });
-}
 export default function Combat({
   pair,
   arena,
   featured,
   ending,
   sound,
+  split,
   done,
 }: {
   pair: [Star, Star];
@@ -560,13 +537,14 @@ export default function Combat({
   arena: string;
   ending: Ending | null;
   sound: boolean;
+  split: boolean;
   done: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const current = useRef({ ending, sound, done, featured });
+  const current = useRef({ ending, sound, done, featured, split });
   useEffect(() => {
-    current.current = { ending, sound, done, featured };
-  }, [ending, sound, done, featured]);
+    current.current = { ending, sound, done, featured, split };
+  }, [ending, sound, done, featured, split]);
   useEffect(() => {
     const el = canvas.current!,
       c = el.getContext('2d');
@@ -577,19 +555,6 @@ export default function Combat({
     const lines = fightLines(pair);
     const call = (id: Star) => lines.fighters[id].call();
     let endTime = duration;
-    // Match the disk landing and all three synchronized strikes in either corner.
-    const cues = [
-      0,
-      ...impacts.filter(
-        (ms) =>
-          !(pair[0] === 'archil' && ms === 2600) &&
-          !(pair[1] === 'archil' && ms >= 3470 && ms < finishAt),
-      ),
-    ];
-    if (pair.includes('archil')) {
-      const first = pair[0] === 'archil';
-      for (const p of [0.178, ...punches]) cues.push(first ? 2110 + p * 840 : 3050 + p * 1010);
-    }
     let frame = 0,
       disposed = false,
       start = 0,
@@ -598,7 +563,7 @@ export default function Combat({
     function tick(now: number) {
       if (disposed) return;
       start ||= now;
-      const { ending, sound, done, featured } = current.current;
+      const { ending, sound, done, featured, split } = current.current;
       const elapsed = fightTime(now - start, pair, call);
       if (!ending) delay = Math.max(0, elapsed - decisionAt);
       const t = elapsed - delay;
@@ -626,14 +591,7 @@ export default function Combat({
       }
       c!.setTransform(ratio, 0, 0, ratio, 0, 0);
       c!.imageSmoothingEnabled = false;
-      if (sound) for (const ms of cues) if (previous < ms && ms <= t && t - ms < 120) cue(ms);
-      if (sound && featured) {
-        const cues = [...finishers[featured].cues, revealAt];
-        for (const offset of cues) {
-          const ms = cinematicAt + offset;
-          if (previous < ms && t >= ms && t - ms < 120) cue(offset === revealAt ? 0 : ms);
-        }
-      }
+      if (sound) fightSound(previous, t, pair, lines.rivalry, ending, featured, split);
       draw(c!, w, h, t, pair, ending ?? 'tie', ending ? 0 : delay, lines, featured, arena, now);
       previous = t;
       frame = requestAnimationFrame(tick);
@@ -654,6 +612,7 @@ export default function Combat({
       disposed = true;
       clearTimeout(fallback);
       cancelAnimationFrame(frame);
+      silence();
     };
   }, [pair, arena]);
   return <canvas className="fn-combat" aria-hidden="true" ref={canvas} />;

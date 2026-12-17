@@ -479,7 +479,7 @@ summary:focus-visible {
     gap: 5px;
   }
   .rules-layout .priority-options .toggle {
-    padding-inline: 7px;
+    padding-inline: 5px;
     font-size: 11px;
   }
   .rules-layout .mode {
@@ -688,4 +688,39 @@ summary:focus-visible {
     linear-gradient(var(--cyan), var(--cyan)) bottom right / 14px 4px,
     linear-gradient(var(--cyan), var(--cyan)) bottom right / 4px 14px;
   background-repeat: no-repeat;
+}
+
+.priority-options {
+  position: relative;
+}
+.priority-with-tip {
+  display: inline-flex;
+}
+.priority-with-tip .toggle {
+  border-right: 0;
+}
+.priority-help {
+  background: #171c36;
+  border: 2px solid #3c4470;
+  border-left-width: 1px;
+  color: var(--cyan);
+  font: 20px 'Jersey 10', monospace;
+  width: 28px;
+  padding: 0;
+}
+.priority-help:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--cyan);
+  color: #090b1a;
+}
+.priority-with-tip [role='tooltip'] {
+  position: absolute;
+  z-index: 8;
+  width: min(236px, 100%);
+  background: #10132a;
+  border: 2px solid var(--cyan);
+  box-shadow: 4px 4px #060714;
+  color: #f4ede3;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.4;
 }

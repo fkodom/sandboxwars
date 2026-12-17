@@ -9,14 +9,14 @@ import { ApiError, FALLBACK_CATALOG, getCatalog, getFight, submitFight } from '.
 import type { Catalog, FightInput, FightResult, Selection, TapeEntry } from './arena/api';
 import { quickPicks } from './arena/quickPicks';
 import RulesControls from './arena/RulesControls';
-import Combat, { enableAudio, loadCombat, combatPair } from './arena/Combat';
+import { prepareSound, soundPreference, setSoundPreference, announce } from './arena/sound';
+import Combat, { loadCombat, combatPair } from './arena/Combat';
 import { cinematicWinner, featuredWinner } from './arena/choreography';
 import Stage from './arena/Stage';
 import type { Beat } from './arena/Stage';
 import JudgeCard from './arena/JudgeCard';
 import FightStats from './arena/FightStats';
 import { modes, outcomeTitle, priorities, requirementNames, rulesLine } from './arena/labels';
-import belt from './arena/assets/belt.png?url';
 import './arena/arena.css';
 import './arena/fight-night.css';
 import { providerIssue } from './contribute';
@@ -74,7 +74,12 @@ export default function App() {
     return [first, first === 'archil' ? 'vercel' : 'archil'];
   });
 
-  const [sound, setSound] = useState(false);
+  const completedCombat = useRef(false);
+  const [sound, setSound] = useState(soundPreference);
+  function toggleSound() {
+    setSoundPreference(!sound);
+    setSound(!sound);
+  }
   const [slot, setSlot] = useState<0 | 1>(1);
   const [champ, setChamp] = useState<string | null>(null);
   const [defenses, setDefenses] = useState(0);
@@ -185,15 +190,17 @@ export default function App() {
       const won = result.winnerFighterId;
       if (won && won === fought.champ) setDefenses((value) => value + 1);
       else if (won) {
+        if (completedCombat.current && sound) announce('champion');
         setChamp(won);
         setDefenses(0);
       }
       history.replaceState(null, '', `/arena?fight=${result.fight.id}`);
     }
+    completedCombat.current = false;
     setFlipped(false);
     setCopied(false);
     setStep('result');
-  }, [step, presentationDone, result, fought]);
+  }, [step, presentationDone, result, fought, sound]);
   useEffect(() => {
     if (!retryAt) return;
     const update = () => setRemaining(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
@@ -299,6 +306,8 @@ export default function App() {
         key: crypto.randomUUID(),
       };
     }
+    completedCombat.current = false;
+    if (sound && !paused && !reduced && !retry) prepareSound();
     const pending = activeFight.current;
     setFought({
       pair: [pending.input.fighterIds[0], pending.input.fighterIds[1]],
@@ -416,22 +425,6 @@ export default function App() {
                 ? 'skeptical'
                 : 'verdict'
             : 'studying';
-  // Stored fights keep canonical fighter order, so a shared card can't know who was champ.
-  const sharedWinner = shared && winner ? shown.indexOf(winner) : -1;
-  const beltSide: 0 | 1 | null =
-    beat === 'select'
-      ? selectChamp >= 0
-        ? (selectChamp as 0 | 1)
-        : null
-      : beat === 'result'
-        ? shared
-          ? sharedWinner === 0 || sharedWinner === 1
-            ? sharedWinner
-            : null
-          : holder
-            ? (shown.indexOf(holder) as 0 | 1)
-            : null
-        : null;
   const titleLine =
     beat === 'result' && result && fought
       ? shared
@@ -488,6 +481,29 @@ export default function App() {
                 : 'Open weight · no house rules'}
             </span>
           </p>
+          {(step === 'select' || step === 'result') && (
+            <button
+              type="button"
+              className="fn-ticker-button fn-volume"
+              aria-label="Fight sound"
+              title={sound ? 'Mute fight audio' : 'Enable fight audio'}
+              aria-pressed={sound}
+              onClick={toggleSound}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M3 9h4l5-4v14l-5-4H3z" />
+                <path d={sound ? 'M15 8q4 4 0 8M18 5q7 7 0 14' : 'm16 9 6 6m0-6-6 6'} />
+              </svg>
+            </button>
+          )}
           <button
             className="fn-ticker-button"
             onClick={openRules}
@@ -590,7 +606,6 @@ export default function App() {
               beat={beat}
               poses={poses}
               jevPose={jevPose}
-              beltSide={beltSide}
               labels={[role(0, boutChamp), role(1, boutChamp)]}
               replay={!!result?.cache.hit && step === 'fight'}
               paused={paused || reduced}
@@ -614,7 +629,13 @@ export default function App() {
                           : 'insufficient'
                   }
                   sound={sound}
-                  done={() => setPresentationDone(true)}
+                  split={
+                    result?.decision?.reason === 'split' || result?.decision?.reason === 'too-close'
+                  }
+                  done={() => {
+                    completedCombat.current = true;
+                    setPresentationDone(true);
+                  }}
                 />
               )}
               {beat === 'select' && (
@@ -635,7 +656,6 @@ export default function App() {
                         key={`c${corner}-${pair[corner]}`}
                       >
                         <span className={`fn-corner-tag ${corner === 1 ? 'challenger' : ''}`}>
-                          {label === 'Champ' && <img src={belt} alt="" />}
                           {label === 'Champ'
                             ? defenses > 0
                               ? `Champ · ${defenses} defense${defenses > 1 ? 's' : ''}`
@@ -802,11 +822,7 @@ export default function App() {
 
             {(beat === 'combat' || beat === 'versus') && (
               <div className="fn-hud fn-hud-fight">
-                <button
-                  className="toggle"
-                  aria-pressed={sound}
-                  onClick={() => setSound(!sound && enableAudio())}
-                >
+                <button className="toggle" aria-pressed={sound} onClick={toggleSound}>
                   {sound ? 'Sound on' : 'Sound off'}
                 </button>
                 <button className="toggle" onClick={() => setPresentationDone(true)}>
@@ -839,6 +855,7 @@ export default function App() {
                     <button
                       className="toggle"
                       onClick={() => {
+                        if (sound) prepareSound();
                         setPhase('versus');
                         setPresentationDone(false);
                         setStep('fight');

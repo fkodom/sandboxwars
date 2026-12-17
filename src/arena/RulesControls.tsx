@@ -1,3 +1,4 @@
+import { useEffect, useId, useState } from 'react';
 import { ratingRules } from '../../data/ratings';
 import { assumptions } from '../../data/cost';
 import type { Catalog, Selection } from './api';
@@ -5,6 +6,14 @@ import { groups, modes, priorities, requirementNames } from './labels';
 
 type Priority = Selection['priorities'][number];
 type Requirement = Selection['hardRequirements'][number];
+
+const tips: Record<string, string> = {
+  'claimed-speed':
+    'Speed comes from vendor claims. Providers may measure different parts of startup.',
+  vibes_tier: 'We rank vibes from S (best) through A, B, C, D and F (worst).',
+  shit_talk_penalty:
+    'Less shit-talk wins. We rate it 0 for none, 1 for reasonable, and 2 for annoying.',
+};
 
 // Manual rule selectors, shared by the first-run rules screen and the
 // "Change the card" dialog. `added` marks house rules switched on since the last fight.
@@ -19,6 +28,29 @@ export default function RulesControls({
   onChange: (next: Selection) => void;
   added?: readonly string[];
 }) {
+  const tipId = useId();
+  const [tip, setTip] = useState<{ id: string; anchor: HTMLElement; pinned?: boolean } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!tip) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setTip(null);
+      }
+    };
+    const outside = (event: PointerEvent) => {
+      if (!tip.anchor.contains(event.target as Node)) setTip(null);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [tip]);
+
   function ratingFilter(prefix: 'vibes_' | 'talk_', label: string) {
     const options = (Object.keys(ratingRules) as (keyof typeof ratingRules)[]).filter((id) =>
       id.startsWith(prefix),
@@ -90,10 +122,14 @@ export default function RulesControls({
         <div className="toggle-list priority-options">
           {Object.entries(catalog.priorities).map(([id, label]) => {
             const on = selection.priorities.includes(id as Priority);
-            return (
+            const help = tips[id];
+            const open = tip?.id === id;
+            const description = tipId + id;
+            const button = (
               <button
                 key={id}
-                title={label}
+                title={help ? undefined : label}
+                aria-describedby={help ? description : undefined}
                 className={`toggle ${on ? 'on' : ''}`}
                 aria-pressed={on}
                 disabled={selection.priorities.length === 2 && !on}
@@ -102,15 +138,70 @@ export default function RulesControls({
                 {priorities[id] ?? label}
               </button>
             );
+            if (!help) return button;
+            return (
+              <div
+                key={id}
+                className="priority-with-tip"
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setTip({ id, anchor: e.currentTarget });
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse' && open && !tip.pinned) setTip(null);
+                }}
+                onFocus={(e) => {
+                  if (e.target.matches(':focus-visible')) setTip({ id, anchor: e.currentTarget });
+                }}
+                onBlur={(e) => {
+                  if (open && !e.currentTarget.contains(e.relatedTarget)) setTip(null);
+                }}
+              >
+                {button}
+                <button
+                  type="button"
+                  className="priority-help"
+                  aria-label={`Explain ${priorities[id]}`}
+                  aria-describedby={description}
+                  aria-expanded={open}
+                  aria-controls={description}
+                  onClick={(e) =>
+                    setTip(
+                      open && tip.pinned
+                        ? null
+                        : { id, anchor: e.currentTarget.parentElement!, pinned: true },
+                    )
+                  }
+                >
+                  ?
+                </button>
+                <span
+                  role="tooltip"
+                  id={description}
+                  hidden={!open}
+                  style={
+                    open
+                      ? {
+                          left: `clamp(0px, ${tip.anchor.offsetLeft + tip.anchor.offsetWidth / 2}px - 118px, 100% - 236px)`,
+                          bottom: `calc(100% - ${tip.anchor.offsetTop}px)`,
+                        }
+                      : undefined
+                  }
+                >
+                  {help}
+                </span>
+              </div>
+            );
           })}
         </div>
-        <p className="muted fine">
-          {selection.priorities.includes('cost-efficiency') && (
-            <>Monthly estimate · {assumptions(selection.workload)}. Within 5% counts as a tie. </>
-          )}
-          *Speed uses vendor claims. S is best. Less shit-talk wins (0 beats 2).
-          {selection.priorities.length === 2 && ' Two is the max: tap one off to swap.'}
-        </p>
+        {(selection.priorities.includes('cost-efficiency') ||
+          selection.priorities.length === 2) && (
+          <p className="muted fine">
+            {selection.priorities.includes('cost-efficiency') && (
+              <>Monthly estimate · {assumptions(selection.workload)}. Within 5% counts as a tie. </>
+            )}
+            {selection.priorities.length === 2 && ' Deselect a priority to swap it.'}
+          </p>
+        )}
       </section>
       <section className="hud">
         <h2 className="panel-heading">
