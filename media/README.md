@@ -2,7 +2,7 @@
 
 The [launch folder](launch) has both cuts in widescreen and portrait, captions, and the cover. Use the v2 files for the revised trailer. [Gameplay](gameplay) includes the original Modal versus Boat demo.
 
-The [trailer](trailer) and [arena](arena) folders preserve music, reads, effects, mixes, and edits, including unused takes and pronunciation outtakes. [Previews](previews) contains listening tests and browser captures. The game loads only its [runtime audio](../src/arena/assets/announcer.mp3) using the [cue offsets](../src/arena/announcer.json). None of this archive is served by the app.
+The [trailer](trailer) and [arena](arena) folders preserve music, reads, effects, mixes, and edits, including unused takes and pronunciation outtakes. [Previews](previews) contains listening tests and browser captures. The game loads its [announcer and effects](../src/arena/assets/announcer.mp3) using the [cue offsets](../src/arena/announcer.json). The [arena music loop](../src/arena/assets/arena-loop.mp3) comes from seconds 16–48 of [the trailer score](trailer/music/score0.mp3). None of this archive is served by the app.
 
 ## Getting the originals
 

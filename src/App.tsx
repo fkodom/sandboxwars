@@ -9,7 +9,13 @@ import { ApiError, FALLBACK_CATALOG, getCatalog, getFight, submitFight } from '.
 import type { Catalog, FightInput, FightResult, Selection, TapeEntry } from './arena/api';
 import { quickPicks } from './arena/quickPicks';
 import RulesControls from './arena/RulesControls';
-import { prepareSound, soundPreference, setSoundPreference, announce } from './arena/sound';
+import {
+  arenaMusic,
+  prepareSound,
+  soundPreference,
+  setSoundPreference,
+  announce,
+} from './arena/sound';
 import Combat, { loadCombat, combatPair } from './arena/Combat';
 import { cinematicWinner, featuredWinner } from './arena/choreography';
 import Stage from './arena/Stage';
@@ -270,6 +276,7 @@ export default function App() {
   function goToSelect(nextPair = pair, startSlot: 0 | 1 = 1) {
     stopFight();
     setResult(null);
+    if (sound) prepareSound();
     setPair(nextPair);
     setSlot(startSlot);
     setArena((current) => randomArena(current.id));
@@ -398,6 +405,21 @@ export default function App() {
           : !presentationDone
             ? phase
             : 'waiting';
+  const musicMode = !sound
+    ? 'off'
+    : step === 'select'
+      ? 'select'
+      : beat === 'versus' || beat === 'combat'
+        ? 'fight'
+        : 'off';
+  useEffect(() => {
+    const sync = () => arenaMusic(document.hidden ? 'off' : musicMode);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [musicMode]);
+  useEffect(() => () => arenaMusic('off'), []);
+
   const poses: [FighterPose, FighterPose] =
     beat !== 'result' || !result
       ? ['idle', 'idle']

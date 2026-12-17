@@ -1,3 +1,4 @@
+import loopUrl from './assets/arena-loop.mp3?url';
 import bankUrl from './assets/announcer.mp3?url';
 import clips from './announcer.json';
 import { cinematicAt, finishAt, finishers, impacts, landingAt, revealAt } from './choreography';
@@ -54,6 +55,52 @@ export function setSoundPreference(on: boolean) {
   }
   if (on) prepareSound();
   else silence();
+}
+
+// A 16-bar cut of the launch trailer (score0, 00:16–00:48). Separate from
+// the effects limiter so a big hit never pumps the music volume.
+type MusicMode = 'select' | 'fight' | 'off';
+let track: Promise<AudioBuffer> | undefined;
+let music: { source: AudioBufferSourceNode; volume: GainNode } | undefined;
+let mode: MusicMode = 'off';
+
+export function arenaMusic(next: MusicMode) {
+  mode = next;
+  const ctx = context;
+  if (!ctx) return;
+  if (next === 'off') {
+    if (!music) return;
+    const { source, volume } = music;
+    music = undefined;
+    volume.gain.setTargetAtTime(0, ctx.currentTime, 0.055);
+    source.stop(ctx.currentTime + 0.3);
+    return;
+  }
+  const fadeIn = (volume: GainNode) =>
+    volume.gain.setTargetAtTime(mode === 'select' ? 0.16 : 0.085, ctx.currentTime, 0.12);
+  if (music) {
+    fadeIn(music.volume);
+    return;
+  }
+  track ??= fetch(loopUrl)
+    .then((r) => r.arrayBuffer())
+    .then((bytes) => ctx.decodeAudioData(bytes));
+  void track
+    .then((buffer) => {
+      if (music || mode === 'off') return;
+      const source = ctx.createBufferSource();
+      const volume = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      volume.gain.value = 0;
+      source.connect(volume).connect(ctx.destination);
+      music = { source, volume };
+      fadeIn(volume);
+      source.start();
+    })
+    .catch(() => {
+      track = undefined;
+    });
 }
 
 // Short synthesized samples reused across bouts. Time in seconds, phase in cycles.
