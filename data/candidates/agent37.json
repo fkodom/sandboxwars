@@ -44,22 +44,21 @@
         "calculation": "1,000 runs × 1 billed minute = 16.666667 h × ($1.60 for 2 vCPU + $2.80 for 4 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. Smallest shape and minimum disk. Metered per minute; assumes each 30-second run bills one whole minute. Default type on shared host CPU. Prepaid at face value; top-ups start at $5."
       },
       "short-agents": {
-        "monthly_usd": 2.05,
+        "monthly_usd": 1.04,
         "plan": "Pay as you go (prepaid wallet)",
-        "calculation": "166.666667 h × ($3.20 for 4 vCPU + $5.60 for 8 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 4 GiB exceeds the 4 GB (3.73 GiB) shape, so 4 vCPU / 8 GB. Default type on shared host CPU. Prepaid at face value; top-ups start at $5.",
-        "max_concurrency": 5
+        "calculation": "166.666667 h × ($1.60 for 2 vCPU + $2.80 for 4 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. Nominal 4 GB shape for the 4 GiB workload (4 GB = 3.73 GiB). Default type on shared host CPU. Prepaid at face value; top-ups start at $5."
       },
       "long-agents": {
-        "monthly_usd": 7.98,
+        "monthly_usd": 4.91,
         "plan": "Pay as you go (prepaid wallet)",
-        "calculation": "400 h × ($3.20 for 4 vCPU + $11.20 for 16 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds the 8 GB (7.45 GiB) shape, so 4 vCPU / 16 GB. Default type on shared host CPU. Prepaid at face value; top-ups start at $5.",
-        "max_concurrency": 2
+        "calculation": "400 h × ($3.20 for 4 vCPU + $5.60 for 8 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. Nominal 8 GB shape for the 8 GiB workload (8 GB = 7.45 GiB); the default 8 GB shape has 4 vCPU. Default type on shared host CPU. Prepaid at face value; top-ups start at $5.",
+        "max_concurrency": 5
       },
       "rl": {
-        "monthly_usd": 99.73,
+        "monthly_usd": 61.37,
         "plan": "Pay as you go, $50+ total top-ups",
-        "calculation": "5,000 h × ($3.20 for 4 vCPU + $11.20 for 16 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds the 8 GB shape, so 4 vCPU / 16 GB. Up to 7 overlapping runs hold 112 GB, within the 200 GB limit that $50 in total top-ups unlocks. Default type on shared host CPU. Prepaid at face value.",
-        "max_concurrency": 12
+        "calculation": "5,000 h × ($3.20 for 4 vCPU + $5.60 for 8 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. Nominal 8 GB shape for the 8 GiB workload (8 GB = 7.45 GiB). Up to 7 overlapping runs hold 56 GB, within the 200 GB limit that $50 in total top-ups unlocks. Default type on shared host CPU. Prepaid at face value.",
+        "max_concurrency": 25
       }
     },
     "overrides": [
@@ -74,22 +73,21 @@
             "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 16.666667 h × (($1.60 for 2 vCPU + $2.80 for 4 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Assumes each 30-second run bills one whole minute. Prepaid at face value; top-ups start at $5."
           },
           "short-agents": {
-            "monthly_usd": 4.15,
+            "monthly_usd": 2.55,
             "plan": "Pay as you go, VM instances",
-            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 166.666667 h × (($1.60 for 2 vCPU + $5.60 for 8 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. 4 GiB exceeds 4 GB, so the 2 vCPU / 8 GB VM shape. Prepaid at face value; top-ups start at $5.",
-            "max_concurrency": 5
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 166.666667 h × (($1.60 for 2 vCPU + $2.80 for 4 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Nominal 4 GB shape for the 4 GiB workload. Prepaid at face value; top-ups start at $5."
           },
           "long-agents": {
-            "monthly_usd": 19.81,
+            "monthly_usd": 9.95,
             "plan": "Pay as you go, VM instances",
-            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 400 h × (($3.20 for 4 vCPU + $11.20 for 16 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds 8 GB, so 4 vCPU / 16 GB. Prepaid at face value; top-ups start at $5.",
-            "max_concurrency": 2
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 400 h × (($1.60 for 2 vCPU + $5.60 for 8 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Nominal 2 vCPU / 8 GB VM shape for the 8 GiB workload. Prepaid at face value; top-ups start at $5.",
+            "max_concurrency": 5
           },
           "rl": {
-            "monthly_usd": 247.67,
+            "monthly_usd": 151.78,
             "plan": "Pay as you go, VM instances, $50+ total top-ups",
-            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 5,000 h × (($3.20 for 4 vCPU + $11.20 for 16 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Up to 7 overlapping runs hold 112 GB, within the 200 GB limit that $50 in total top-ups unlocks. Prepaid at face value.",
-            "max_concurrency": 12
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 5,000 h × (($3.20 for 4 vCPU + $5.60 for 8 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Nominal 8 GB shape for the 8 GiB workload. Up to 7 overlapping runs hold 56 GB, within the 200 GB limit that $50 in total top-ups unlocks. Prepaid at face value.",
+            "max_concurrency": 25
           }
         }
       }
