@@ -1,0 +1,212 @@
+{
+  "$schema": "../provider.schema.json",
+  "id": "agent37",
+  "product": "Agent37 Cloud sandboxes",
+  "plan": "Pay as you go (prepaid wallet)",
+  "features": {
+    "hosted": true,
+    "self_hosted": false,
+    "byoc": false,
+    "gpu": false,
+    "custom_images": true,
+    "persistent_filesystem": true,
+    "filesystem_snapshots": true,
+    "memory_snapshots": true,
+    "pause_resume": true,
+    "network_isolation": true,
+    "egress_allowlist": true,
+    "exposed_https_service": true,
+    "secrets_management": false,
+    "shared_filesystem": true,
+    "free_tier": false
+  },
+  "limits": {
+    "max_session_hours": "unlimited",
+    "max_concurrency": 10,
+    "max_vcpu": 8,
+    "max_memory_gib": 29.8
+  },
+  "startup_claim": "Most wakes from sleep take under a second, with memory intact",
+  "pricing": {
+    "currency": "USD",
+    "benchmark_version": 1,
+    "checked_at": "2026-12-18",
+    "sources": [
+      "https://www.agent37.com/docs/agents-api/billing",
+      "https://www.agent37.com/docs/agents-api/instance-sizing",
+      "https://www.agent37.com/docs/agents-api/vm-instances",
+      "https://www.agent37.com/pricing"
+    ],
+    "scenarios": {
+      "one-shot": {
+        "monthly_usd": 0.1,
+        "plan": "Pay as you go (prepaid wallet)",
+        "calculation": "1,000 runs × 1 billed minute = 16.666667 h × ($1.60 for 2 vCPU + $2.80 for 4 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. Smallest shape and minimum disk. Metered per minute; assumes each 30-second run bills one whole minute. Default type on shared host CPU. Prepaid at face value; top-ups start at $5."
+      },
+      "short-agents": {
+        "monthly_usd": 2.05,
+        "plan": "Pay as you go (prepaid wallet)",
+        "calculation": "166.666667 h × ($3.20 for 4 vCPU + $5.60 for 8 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 4 GiB exceeds the 4 GB (3.73 GiB) shape, so 4 vCPU / 8 GB. Default type on shared host CPU. Prepaid at face value; top-ups start at $5.",
+        "max_concurrency": 5
+      },
+      "long-agents": {
+        "monthly_usd": 7.98,
+        "plan": "Pay as you go (prepaid wallet)",
+        "calculation": "400 h × ($3.20 for 4 vCPU + $11.20 for 16 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds the 8 GB (7.45 GiB) shape, so 4 vCPU / 16 GB. Default type on shared host CPU. Prepaid at face value; top-ups start at $5.",
+        "max_concurrency": 2
+      },
+      "rl": {
+        "monthly_usd": 99.73,
+        "plan": "Pay as you go, $50+ total top-ups",
+        "calculation": "5,000 h × ($3.20 for 4 vCPU + $11.20 for 16 GB RAM + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds the 8 GB shape, so 4 vCPU / 16 GB. Up to 7 overlapping runs hold 112 GB, within the 200 GB limit that $50 in total top-ups unlocks. Default type on shared host CPU. Prepaid at face value.",
+        "max_concurrency": 12
+      }
+    },
+    "overrides": [
+      {
+        "any_of": [
+          "shared_filesystem"
+        ],
+        "scenarios": {
+          "one-shot": {
+            "monthly_usd": 0.25,
+            "plan": "Pay as you go, VM instances",
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 16.666667 h × (($1.60 for 2 vCPU + $2.80 for 4 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Assumes each 30-second run bills one whole minute. Prepaid at face value; top-ups start at $5."
+          },
+          "short-agents": {
+            "monthly_usd": 4.15,
+            "plan": "Pay as you go, VM instances",
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 166.666667 h × (($1.60 for 2 vCPU + $5.60 for 8 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. 4 GiB exceeds 4 GB, so the 2 vCPU / 8 GB VM shape. Prepaid at face value; top-ups start at $5.",
+            "max_concurrency": 5
+          },
+          "long-agents": {
+            "monthly_usd": 19.81,
+            "plan": "Pay as you go, VM instances",
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 400 h × (($3.20 for 4 vCPU + $11.20 for 16 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. 8 GiB exceeds 8 GB, so 4 vCPU / 16 GB. Prepaid at face value; top-ups start at $5.",
+            "max_concurrency": 2
+          },
+          "rl": {
+            "monthly_usd": 247.67,
+            "plan": "Pay as you go, VM instances, $50+ total top-ups",
+            "calculation": "Bucket mounts need a VM, billed at 2.5x compute. 5,000 h × (($3.20 for 4 vCPU + $11.20 for 16 GB RAM) × 2.5 + $0.16 for 2 GB disk) ÷ 730 h. Up to 7 overlapping runs hold 112 GB, within the 200 GB limit that $50 in total top-ups unlocks. Prepaid at face value.",
+            "max_concurrency": 12
+          }
+        }
+      }
+    ]
+  },
+  "evidence": {
+    "checked_at": "2026-12-18",
+    "sources": [
+      {
+        "url": "https://www.agent37.com/docs/index",
+        "fields": [
+          "product",
+          "features.hosted"
+        ],
+        "note": "Agent37 Cloud offers hosted persistent sandboxes and full Linux VMs for code, services and agents."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/billing",
+        "fields": [
+          "plan",
+          "features.free_tier",
+          "limits.max_concurrency"
+        ],
+        "note": "Prepaid wallet metered per minute, no subscription required. The $5 starter credit is one-time, so there is no free tier. After any top-up, 40 GB of awake memory (10 instances of 2 vCPU / 4 GB); $50 in total top-ups raises it to 200 GB and $250 to 1,000 GB."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instance-sizing",
+        "fields": [
+          "limits.max_vcpu",
+          "limits.max_memory_gib"
+        ],
+        "note": "Default shapes stop at 4 vCPU / 32 GB. VM and Performance instances add 8 vCPU / 32 GB and 8 vCPU / 64 GB. A 64 GB instance exceeds the 40 GB entry limit, so the entry maximum is 8 vCPU / 32 GB (29.8 GiB). RAM is labeled GB."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instances/sleep",
+        "fields": [
+          "features.memory_snapshots",
+          "features.pause_resume",
+          "limits.max_session_hours"
+        ],
+        "note": "Sleep saves memory and running processes, releases CPU and RAM, and bills disk only. A wake resumes the processes. With auto-sleep off, the default, an instance stays awake until it is put to sleep or stopped. Sleep can fail to save memory when an instance uses nearly all of it."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instance-auto-sleep",
+        "fields": [
+          "startup_claim",
+          "features.pause_resume"
+        ],
+        "note": "Most wakes take under a second and return with memory intact. After a long sleep a wake takes a few seconds, and longer for a VM with tens of GB of memory in use."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/custom-image",
+        "fields": [
+          "features.custom_images"
+        ],
+        "note": "A Dockerfile can be built on Agent37's infrastructure or an image imported from a registry, then run as a pinned template."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instance-lifecycle",
+        "fields": [
+          "features.persistent_filesystem"
+        ],
+        "note": "The whole disk persists across stop, start, restart and resize, and moves with the instance between hosts. An update resets the OS layer but keeps the home folder."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instances/snapshot",
+        "fields": [
+          "features.filesystem_snapshots",
+          "features.memory_snapshots"
+        ],
+        "note": "A filesystem snapshot saves the instance's files as a template for new instances. A full snapshot also saves running programs, on VM and Performance instances only."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instance-network",
+        "fields": [
+          "features.network_isolation",
+          "features.egress_allowlist"
+        ],
+        "note": "deny-all blocks all outbound traffic, including DNS. An allow list takes up to 100 domains and IPv4 addresses or ranges. Domain entries cover HTTPS on port 443. Private ranges stay blocked."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/public-ports",
+        "fields": [
+          "features.exposed_https_service"
+        ],
+        "note": "A public port gives one port of an instance a permanent HTTPS URL with no credential. Instance URLs also serve ports with an API key."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/instance-environment",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "Environment variables are stored with the instance, reapplied on every rebuild and write-only through the API. They are plain container variables inside the sandbox. No separate secret store or outbound credential brokering is documented."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/managed-services",
+        "fields": [
+          "features.secrets_management"
+        ],
+        "note": "Every instance boots with a platform-injected token for Agent37's own model, search and tool services. The page documents no managed credentials for other services."
+      },
+      {
+        "url": "https://www.agent37.com/docs/agents-api/mount-s3",
+        "fields": [
+          "features.shared_filesystem"
+        ],
+        "note": "VM instances only. Several instances can mount the customer's own S3-compatible bucket read-write with rclone. Object storage semantics: files upload about five seconds after close. Default instances can only copy files."
+      },
+      {
+        "url": "https://www.agent37.com/docs/llms.txt",
+        "fields": [
+          "features.gpu",
+          "features.self_hosted",
+          "features.byoc"
+        ],
+        "note": "The documentation index covers vendor-hosted instances and VMs only. It describes no GPU, self-hosted runtime or bring-your-own-cloud option."
+      }
+    ]
+  }
+}
