@@ -14,7 +14,6 @@ import {
   prepareSound,
   soundPreference,
   setSoundPreference,
-  announce,
 } from './arena/sound';
 import Combat, { loadCombat, combatPair } from './arena/Combat';
 import { cinematicWinner, featuredWinner } from './arena/choreography';
@@ -80,7 +79,6 @@ export default function App() {
     return [first, first === 'archil' ? 'vercel' : 'archil'];
   });
 
-  const completedCombat = useRef(false);
   const [sound, setSound] = useState(soundPreference);
   function toggleSound() {
     setSoundPreference(!sound);
@@ -196,17 +194,15 @@ export default function App() {
       const won = result.winnerFighterId;
       if (won && won === fought.champ) setDefenses((value) => value + 1);
       else if (won) {
-        if (completedCombat.current && sound) announce('champion');
         setChamp(won);
         setDefenses(0);
       }
       history.replaceState(null, '', `/arena?fight=${result.fight.id}`);
     }
-    completedCombat.current = false;
     setFlipped(false);
     setCopied(false);
     setStep('result');
-  }, [step, presentationDone, result, fought, sound]);
+  }, [step, presentationDone, result, fought]);
   useEffect(() => {
     if (!retryAt) return;
     const update = () => setRemaining(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
@@ -313,7 +309,6 @@ export default function App() {
         key: crypto.randomUUID(),
       };
     }
-    completedCombat.current = false;
     if (sound && !paused && !reduced && !retry) prepareSound();
     const pending = activeFight.current;
     setFought({
@@ -651,13 +646,7 @@ export default function App() {
                           : 'insufficient'
                   }
                   sound={sound}
-                  split={
-                    result?.decision?.reason === 'split' || result?.decision?.reason === 'too-close'
-                  }
-                  done={() => {
-                    completedCombat.current = true;
-                    setPresentationDone(true);
-                  }}
+                  done={() => setPresentationDone(true)}
                 />
               )}
               {beat === 'select' && (

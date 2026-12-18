@@ -1,7 +1,7 @@
 import loopUrl from './assets/arena-loop.mp3?url';
 import bankUrl from './assets/announcer.mp3?url';
 import clips from './announcer.json';
-import { cinematicAt, finishAt, finishers, impacts, landingAt, revealAt } from './choreography';
+import { cinematicAt, finishAt, finishers, impacts } from './choreography';
 import type { Ending, FeaturedWinner, Star } from './choreography';
 import { punches } from './finish';
 
@@ -239,10 +239,10 @@ const signature: Record<Star, Cue[]> = {
   ]),
 };
 const finale = {
-  archil: ['unmount', 'metal'],
-  vercel: ['lock', 'spark'],
-  cloudflare: ['verify', 'chime'],
-  gcp: ['sunset', 'drain'],
+  archil: 'metal',
+  vercel: 'spark',
+  cloudflare: 'chime',
+  gcp: 'drain',
 } as const;
 let effects: Sounds | undefined;
 function play(
@@ -276,18 +276,12 @@ function clip(key: keyof typeof clips, gain: number, pitch = 1) {
   play(context, bank, gain, pitch, start, length);
 }
 
-export function announce(key: keyof typeof clips) {
-  clip(key, 0.94);
-}
-
 export function fightSound(
   previous: number,
   t: number,
   pair: [Star, Star],
-  rivalry: boolean,
   ending: Ending | null,
   featured: FeaturedWinner | null,
-  split: boolean,
 ) {
   const ctx = context;
   if (!ctx || ctx.state !== 'running' || document.hidden) return;
@@ -295,7 +289,7 @@ export function fightSound(
   if (!effects) return;
   const fx = (name: keyof Sounds, volume = 1, pitch = 1) =>
     play(ctx, effects![name], volume, pitch);
-  if (crossed(0)) announce(rivalry ? 'edge' : 'fight');
+  if (crossed(0)) clip('fight', 0.94);
   for (const ms of impacts) {
     if (ms === finishAt) continue;
     const special = ms >= 2110;
@@ -310,7 +304,6 @@ export function fightSound(
       span = side ? 1010 : 840;
     if (t < start || previous >= start + span) continue;
     if (crossed(start)) {
-      announce(id);
       if (id === 'exe') clip('handshake', 0.32);
       if (id === 'vercel') clip('choir', 0.22);
     }
@@ -338,26 +331,12 @@ export function fightSound(
     fx('ring');
   }
   if (featured) {
-    const [line, effect] = finale[featured];
-    if (crossed(cinematicAt)) announce(line);
+    const effect = finale[featured];
     const beats = finishers[featured].cues;
     for (const [i, offset] of beats.entries()) {
       if (!crossed(cinematicAt + offset)) continue;
       fx(effect, 0.64, 1 + i * 0.16);
       if (i === beats.length - 1) fx('smash');
     }
-    if (crossed(cinematicAt + revealAt)) announce('ko');
-  } else if (crossed(landingAt)) {
-    announce(
-      ending === 'tie'
-        ? 'draw'
-        : ending === 'neither'
-          ? 'double'
-          : ending === 'insufficient'
-            ? split
-              ? 'split'
-              : 'noContest'
-            : 'ko',
-    );
   }
 }

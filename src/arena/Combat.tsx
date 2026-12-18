@@ -529,7 +529,6 @@ export default function Combat({
   featured,
   ending,
   sound,
-  split,
   done,
 }: {
   pair: [Star, Star];
@@ -537,14 +536,13 @@ export default function Combat({
   arena: string;
   ending: Ending | null;
   sound: boolean;
-  split: boolean;
   done: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const current = useRef({ ending, sound, done, featured, split });
+  const current = useRef({ ending, sound, done, featured });
   useEffect(() => {
-    current.current = { ending, sound, done, featured, split };
-  }, [ending, sound, done, featured, split]);
+    current.current = { ending, sound, done, featured };
+  }, [ending, sound, done, featured]);
   useEffect(() => {
     const el = canvas.current!,
       c = el.getContext('2d');
@@ -563,7 +561,7 @@ export default function Combat({
     function tick(now: number) {
       if (disposed) return;
       start ||= now;
-      const { ending, sound, done, featured, split } = current.current;
+      const { ending, sound, done, featured } = current.current;
       const elapsed = fightTime(now - start, pair, call);
       if (!ending) delay = Math.max(0, elapsed - decisionAt);
       const t = elapsed - delay;
@@ -591,7 +589,7 @@ export default function Combat({
       }
       c!.setTransform(ratio, 0, 0, ratio, 0, 0);
       c!.imageSmoothingEnabled = false;
-      if (sound) fightSound(previous, t, pair, lines.rivalry, ending, featured, split);
+      if (sound) fightSound(previous, t, pair, ending, featured);
       draw(c!, w, h, t, pair, ending ?? 'tie', ending ? 0 : delay, lines, featured, arena, now);
       previous = t;
       frame = requestAnimationFrame(tick);
